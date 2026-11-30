@@ -8,6 +8,52 @@ class RuleModel {
     required this.title,
     required this.description,
   });
+
+  factory RuleModel.fromJson(
+    Map<dynamic, dynamic> json, {
+    int fallbackNumber = 1,
+  }) {
+    final rawOrder = json['display_order'] ?? json['number'];
+    final parsedOrder = rawOrder is num
+        ? rawOrder.toInt()
+        : int.tryParse(rawOrder?.toString() ?? '');
+    final number =
+        (parsedOrder != null && parsedOrder > 0) ? parsedOrder : fallbackNumber;
+
+    return RuleModel(
+      number: number,
+      title: (json['title'] ?? 'Aturan Pengunjung').toString().trim(),
+      description: (json['description'] ?? '').toString().trim(),
+    );
+  }
+}
+
+class EmergencyContactModel {
+  final String id;
+  final String title;
+  final String phoneNumber;
+  final String locationDetail;
+  final String iconName;
+
+  const EmergencyContactModel({
+    required this.id,
+    required this.title,
+    required this.phoneNumber,
+    this.locationDetail = '',
+    this.iconName = 'phone',
+  });
+
+  factory EmergencyContactModel.fromJson(Map<dynamic, dynamic> json) {
+    return EmergencyContactModel(
+      id: (json['id'] ?? '').toString(),
+      title: (json['title'] ?? 'Kontak Darurat').toString().trim(),
+      phoneNumber: (json['phone_number'] ?? json['phone'] ?? '')
+          .toString()
+          .trim(),
+      locationDetail: (json['location_detail'] ?? '').toString().trim(),
+      iconName: (json['icon_name'] ?? 'phone').toString().trim(),
+    );
+  }
 }
 
 const List<RuleModel> dummyRules = [
@@ -58,5 +104,15 @@ const List<RuleModel> dummyRules = [
     title: 'Parkir Kendaraan & Akses Darurat',
     description:
         'Parkirkan motor dan mobil hanya pada kantong parkir resmi. Dilarang memarkirkan kendaraan pada badan jalan setapak yang menjadi koridor evakuasi darurat.',
+  ),
+];
+
+const List<EmergencyContactModel> defaultEmergencyContacts = [
+  EmergencyContactModel(
+    id: 'default_pos',
+    title: 'Pos Petugas Registrasi',
+    phoneNumber: '6285161191942',
+    locationDetail: 'Gerbang Utama Bumi Perkemahan Bedengan',
+    iconName: 'phone',
   ),
 ];

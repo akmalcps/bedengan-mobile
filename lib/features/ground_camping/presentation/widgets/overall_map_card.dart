@@ -1,13 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_assets.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/widgets/app_network_image.dart';
+import '../../../home/presentation/viewmodels/home_viewmodel.dart';
 
 class OverallMapCard extends StatelessWidget {
-  const OverallMapCard({super.key});
+  final String? mapImageUrl;
+
+  const OverallMapCard({super.key, this.mapImageUrl});
 
   @override
   Widget build(BuildContext context) {
+    final resolvedMapUrl =
+        mapImageUrl ?? context.watch<HomeViewModel>().overallMapUrl;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -29,7 +37,6 @@ class OverallMapCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Row
           Row(
             children: [
               Container(
@@ -45,10 +52,10 @@ class OverallMapCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              Expanded(
+              const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
+                  children: [
                     Text(
                       'Keseluruhan Tata Letak Ground',
                       style: TextStyle(
@@ -74,56 +81,15 @@ class OverallMapCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-
-          // Map Image / Placeholder
-          ClipRRect(
+          AppNetworkImage(
+            imageUrl: resolvedMapUrl,
+            width: double.infinity,
+            height: 180,
+            fit: BoxFit.cover,
             borderRadius: BorderRadius.circular(14),
-            child: SizedBox(
-              width: double.infinity,
-              height: 180,
-              child: Image.asset(
-                AppAssets.mapPreview,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: const Color(0xFFE2EBE2),
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.map_rounded,
-                            size: 44,
-                            color: AppColors.forest.withValues(alpha: 0.4),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Peta Tata Letak Ground Bedengan',
-                            style: TextStyle(
-                              fontFamily: 'Plus Jakarta Sans',
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.forest.withValues(alpha: 0.6),
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Ground A hingga Ground M',
-                            style: TextStyle(
-                              fontFamily: 'Plus Jakarta Sans',
-                              fontSize: 11,
-                              color: AppColors.textSecondary.withValues(
-                                alpha: 0.7,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
+            fallbackAsset: AppAssets.mapPreview,
+            fallbackIcon: Icons.map_rounded,
+            fallbackIconSize: 44,
           ),
         ],
       ),

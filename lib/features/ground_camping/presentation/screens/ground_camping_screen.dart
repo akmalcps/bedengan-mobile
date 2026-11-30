@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/utils/app_routes.dart';
 import '../../../../shared_widgets/floating_navbar.dart';
 import '../viewmodels/ground_viewmodel.dart';
 import '../widgets/etiquette_card.dart';
@@ -97,7 +98,7 @@ class _GroundCampingScreenState extends State<GroundCampingScreen> {
                     Navigator.pop(context);
                   } else if (index == 1) {
                     Navigator.of(context).pushNamedAndRemoveUntil(
-                      '/dashboard',
+                      AppRoutes.dashboard,
                       (route) => false,
                       arguments: index,
                     );

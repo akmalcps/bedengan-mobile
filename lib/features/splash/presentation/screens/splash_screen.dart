@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_assets.dart';
-import '../../../../shared_widgets/main_dashboard.dart';
+import '../../../../core/utils/app_routes.dart';
 
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
@@ -106,11 +106,9 @@ class SplashScreen extends StatelessWidget {
                           ),
                         ),
                         onPressed: () {
-                          Navigator.pushReplacement(
+                          Navigator.pushReplacementNamed(
                             context,
-                            MaterialPageRoute(
-                              builder: (_) => const MainDashboard(),
-                            ),
+                            AppRoutes.dashboard,
                           );
                         },
                         child: Row(

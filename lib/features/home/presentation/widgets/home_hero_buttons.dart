@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../ground_camping/presentation/screens/ground_camping_screen.dart';
-import '../../../panduan/presentation/screens/panduan_screen.dart';
+import '../../../../core/utils/app_routes.dart';
 
 class HomeHeroButtons extends StatelessWidget {
   const HomeHeroButtons({super.key});
@@ -67,12 +66,7 @@ class HomeHeroButtons extends StatelessWidget {
                     ),
                   ),
                   onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const GroundCampingScreen(),
-                      ),
-                    );
+                    Navigator.pushNamed(context, AppRoutes.groundCamping);
                   },
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -108,12 +102,7 @@ class HomeHeroButtons extends StatelessWidget {
                     ),
                   ),
                   onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const PanduanScreen(),
-                      ),
-                    );
+                    Navigator.pushNamed(context, AppRoutes.panduan);
                   },
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,

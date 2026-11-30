@@ -1,4 +1,4 @@
-package com.example.bedengan_mobile
+package com.bedengan.xplore
 
 import io.flutter.embedding.android.FlutterActivity
 

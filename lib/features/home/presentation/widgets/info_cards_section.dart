@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../ground_camping/presentation/screens/ground_camping_screen.dart';
-import '../../../panduan/presentation/screens/panduan_screen.dart';
+import '../../../../core/utils/app_routes.dart';
 
 class InfoCardsSection extends StatelessWidget {
   const InfoCardsSection({super.key});
@@ -34,12 +33,7 @@ class InfoCardsSection extends StatelessWidget {
                   desc: 'Etika alam dan aturan berkemah.',
                   actionText: 'Selengkapnya',
                   onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const PanduanScreen(),
-                      ),
-                    );
+                    Navigator.pushNamed(context, AppRoutes.panduan);
                   },
                 ),
               ),
@@ -52,12 +46,7 @@ class InfoCardsSection extends StatelessWidget {
                   desc: 'Ground dari Zona A hingga Zona F.',
                   actionText: 'Peta Zona',
                   onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const GroundCampingScreen(),
-                      ),
-                    );
+                    Navigator.pushNamed(context, AppRoutes.groundCamping);
                   },
                 ),
               ),

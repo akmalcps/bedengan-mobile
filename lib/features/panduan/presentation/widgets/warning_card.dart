@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/utils/url_launcher_helper.dart';
 
 class WarningCard extends StatelessWidget {
-  const WarningCard({super.key});
+  final String hotlinePhone;
 
-  Future<void> _openWhatsApp() async {
-    final uri = Uri.parse('https://wa.me/6285161191942');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
-  }
+  const WarningCard({
+    super.key,
+    this.hotlinePhone = '6285161191942',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +26,6 @@ class WarningCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -41,16 +39,16 @@ class WarningCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Row(
+                const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
                       Icons.warning_amber_rounded,
-                      color: const Color(0xFFD97706),
+                      color: Color(0xFFD97706),
                       size: 20,
                     ),
-                    const SizedBox(width: 8),
-                    const Flexible(
+                    SizedBox(width: 8),
+                    Flexible(
                       child: Text(
                         'PERINGATAN PENTING & KEHILANGAN BARANG',
                         style: TextStyle(
@@ -79,21 +77,17 @@ class WarningCard extends StatelessWidget {
               ],
             ),
           ),
-
-          // Bullet Points
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Bullet 1
                 _buildBulletPoint(
                   title: 'Menjaga Barang Pribadi',
                   description:
                       'Setiap pengunjung wajib mengawasi dan menjaga barang bawaan/berharga masing-masing (dompet, gadget, perlengkapan outdoor). Pihak pengelola tidak bertanggung jawab atas kehilangan akibat kelalaian pribadi.',
                 ),
                 const SizedBox(height: 14),
-                // Bullet 2
                 _buildBulletPoint(
                   title: 'Penemuan Barang Tertinggal',
                   description:
@@ -102,14 +96,17 @@ class WarningCard extends StatelessWidget {
               ],
             ),
           ),
-
-          // CTA Button
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: _openWhatsApp,
+                onPressed: () => UrlLauncherHelper.openWhatsApp(
+                  context,
+                  phone: hotlinePhone,
+                  message:
+                      'Halo Pos Petugas Bedengan, saya ingin melaporkan informasi/kehilangan barang.',
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: AppColors.forest,

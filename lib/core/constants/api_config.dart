@@ -29,6 +29,9 @@ class ApiConfig {
     return url;
   }
 
+  static String get homeEndpoint => '$baseUrl/home';
+  static String get homeReviewsEndpoint => '$baseUrl/home/reviews';
+  static String get guidesEndpoint => '$baseUrl/guides';
   static String get groundsEndpoint => '$baseUrl/grounds';
   static String get catalogsEndpoint => '$baseUrl/catalogs';
   static String get catalogApplyEndpoint => '$baseUrl/catalogs/apply';

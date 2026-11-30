@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
-import '../../../../core/constants/app_colors.dart';
+
 import '../../../../core/constants/app_assets.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/widgets/app_network_image.dart';
 
 class EvacuationMapCard extends StatelessWidget {
-  const EvacuationMapCard({super.key});
+  final String? mapImageUrl;
+
+  const EvacuationMapCard({super.key, this.mapImageUrl});
 
   @override
   Widget build(BuildContext context) {
@@ -27,10 +31,9 @@ class EvacuationMapCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Title
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-            child: const Text(
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
+            child: Text(
               'Denah Jalur Evakuasi',
               style: TextStyle(
                 fontFamily: 'Plus Jakarta Sans',
@@ -40,8 +43,8 @@ class EvacuationMapCard extends StatelessWidget {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: Text(
               'Panduan rute darurat & penunjuk arah keluar kawasan',
               style: TextStyle(
@@ -52,55 +55,17 @@ class EvacuationMapCard extends StatelessWidget {
               ),
             ),
           ),
-          // Map Image
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-            child: ClipRRect(
+            child: AppNetworkImage(
+              imageUrl: mapImageUrl,
+              width: double.infinity,
+              height: 210,
+              fit: BoxFit.cover,
               borderRadius: BorderRadius.circular(12),
-              child: Image.asset(
-                AppAssets.evacuationMap,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    height: 200,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: AppColors.sageLight,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.map_outlined,
-                          size: 48,
-                          color: AppColors.forestMuted,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Denah Jalur Evakuasi',
-                          style: TextStyle(
-                            fontFamily: 'Plus Jakarta Sans',
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.forestMuted,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Bumi Perkemahan Bedengan, Dau, Kab Malang',
-                          style: TextStyle(
-                            fontFamily: 'Plus Jakarta Sans',
-                            fontSize: 11,
-                            color: AppColors.textLight,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
+              fallbackAsset: AppAssets.evacuationMap,
+              fallbackIcon: Icons.map_outlined,
+              fallbackIconSize: 48,
             ),
           ),
         ],

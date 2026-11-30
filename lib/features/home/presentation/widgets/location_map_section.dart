@@ -1,38 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/utils/url_launcher_helper.dart';
+import '../../data/repositories/home_repository.dart';
 
 class LocationMapSection extends StatelessWidget {
-  const LocationMapSection({super.key});
+  final HomeLocationInfo? locationInfo;
 
-  static const double latitude = -7.9572;
-  static const double longitude = 112.5298;
+  const LocationMapSection({super.key, this.locationInfo});
 
-  Future<void> _openGoogleMaps(BuildContext context) async {
-    final Uri googleMapsUrl = Uri.parse(
-      'https://www.google.com/maps/search/?api=1&query=$latitude,$longitude',
-    );
+  static const double defaultLatitude = -7.9572;
+  static const double defaultLongitude = 112.5298;
 
-    try {
-      final launched = await launchUrl(
-        googleMapsUrl,
-        mode: LaunchMode.externalApplication,
-      );
-      if (!launched && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Tidak dapat membuka aplikasi Google Maps.'),
-          ),
-        );
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Terjadi kesalahan: $e')),
-        );
-      }
-    }
-  }
+  double get _latitude => locationInfo?.latitude ?? defaultLatitude;
+  double get _longitude => locationInfo?.longitude ?? defaultLongitude;
+  String get _areaName => locationInfo?.areaName ?? 'Dau, Selorejo, Malang';
+  String get _address =>
+      locationInfo?.address ??
+      'Jl. Raya Selorejo, Dusun Selokerto, Dau, Kabupaten Malang';
+  String get _accessibilityNote =>
+      locationInfo?.accessibilityNote ??
+      '± 45 menit dari Pusat Kota Malang (Akses Mobil & Motor Aman)';
 
   @override
   Widget build(BuildContext context) {
@@ -116,20 +104,20 @@ class LocationMapSection extends StatelessWidget {
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
+                        children: [
                           Text(
-                            'Dau, Selorejo, Malang',
-                            style: TextStyle(
+                            _areaName,
+                            style: const TextStyle(
                               fontFamily: 'Plus Jakarta Sans',
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
                               color: AppColors.forest,
                             ),
                           ),
-                          SizedBox(height: 2),
+                          const SizedBox(height: 2),
                           Text(
-                            'Jawa Timur • -7.9572, 112.5298',
-                            style: TextStyle(
+                            'Jawa Timur • ${_latitude.toStringAsFixed(4)}, ${_longitude.toStringAsFixed(4)}',
+                            style: const TextStyle(
                               fontFamily: 'Plus Jakarta Sans',
                               fontSize: 11,
                               color: AppColors.textLight,
@@ -265,8 +253,8 @@ class LocationMapSection extends StatelessWidget {
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      Text(
+                    children: [
+                      const Text(
                         'Alamat',
                         style: TextStyle(
                           fontFamily: 'Plus Jakarta Sans',
@@ -275,10 +263,10 @@ class LocationMapSection extends StatelessWidget {
                           color: AppColors.forest,
                         ),
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text(
-                        'Jl. Raya Selorejo, Dusun Selokerto, Dau, Kabupaten Malang',
-                        style: TextStyle(
+                        _address,
+                        style: const TextStyle(
                           fontFamily: 'Plus Jakarta Sans',
                           fontSize: 12,
                           color: AppColors.textSecondary,
@@ -300,8 +288,8 @@ class LocationMapSection extends StatelessWidget {
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      Text(
+                    children: [
+                      const Text(
                         'Aksesibilitas Kendaraan',
                         style: TextStyle(
                           fontFamily: 'Plus Jakarta Sans',
@@ -310,10 +298,10 @@ class LocationMapSection extends StatelessWidget {
                           color: AppColors.forest,
                         ),
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text(
-                        '± 45 menit dari Pusat Kota Malang (Akses Mobil & Motor Aman)',
-                        style: TextStyle(
+                        _accessibilityNote,
+                        style: const TextStyle(
                           fontFamily: 'Plus Jakarta Sans',
                           fontSize: 12,
                           color: AppColors.textSecondary,
@@ -338,7 +326,11 @@ class LocationMapSection extends StatelessWidget {
                         borderRadius: BorderRadius.circular(100),
                       ),
                     ),
-                    onPressed: () => _openGoogleMaps(context),
+                    onPressed: () => UrlLauncherHelper.openMaps(
+                      context,
+                      latitude: _latitude,
+                      longitude: _longitude,
+                    ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: const [
