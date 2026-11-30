@@ -14,6 +14,28 @@ class WarungModel {
   });
 }
 
+class RentalEquipmentItem {
+  final String name;
+  final String price;
+  final String? imageUrl;
+
+  const RentalEquipmentItem({
+    required this.name,
+    required this.price,
+    this.imageUrl,
+  });
+
+  // ignore: non_constant_identifier_names
+  String get image_url => imageUrl ?? '';
+
+  Map<String, String> toMap() => {
+        'name': name,
+        'price': price,
+        'image_url': imageUrl ?? '',
+        'imageUrl': imageUrl ?? '',
+      };
+}
+
 class RentalModel {
   final String name;
   final String description;
@@ -103,18 +125,22 @@ final List<RentalModel> dummyRentals = [
       {
         'name': 'Tenda',
         'price': 'Rp 60.000 /mlm',
+        'image_url': '',
       },
       {
         'name': 'Paket Meja + Kursi',
         'price': 'Rp 90.000',
+        'image_url': '',
       },
       {
         'name': 'Kompor Kotak',
         'price': 'Rp 25.000 /set',
+        'image_url': '',
       },
       {
         'name': 'Lampu Tenda',
         'price': 'Rp 10.000 /pcs',
+        'image_url': '',
       },
     ],
     waLink: 'https://wa.me/6281234567893?text=Halo%20Bedengan%20Camp%20Rental,%20saya%20ingin%20sewa%20alat%20camping',

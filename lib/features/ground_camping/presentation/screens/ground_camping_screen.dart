@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared_widgets/floating_navbar.dart';
 import '../../data/models/ground_model.dart';
@@ -98,8 +99,8 @@ class _GroundCampingScreenState extends State<GroundCampingScreen> {
                             );
                           }
 
-                          final grounds = (snapshot.hasData &&
-                                  snapshot.data!.isNotEmpty)
+                          final grounds =
+                              (snapshot.hasData && snapshot.data!.isNotEmpty)
                               ? snapshot.data!
                               : dummyGrounds;
 
@@ -263,10 +264,7 @@ class _GroundCampingScreenState extends State<GroundCampingScreen> {
           decoration: BoxDecoration(
             color: AppColors.sageLight.withValues(alpha: 0.7),
             borderRadius: BorderRadius.circular(100),
-            border: Border.all(
-              color: AppColors.sageBorder,
-              width: 0.8,
-            ),
+            border: Border.all(color: AppColors.sageBorder, width: 0.8),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -326,8 +324,7 @@ class _GroundCampingScreenState extends State<GroundCampingScreen> {
                 ),
               ),
               TextSpan(
-                text:
-                    '. Temukan area tepi sungai jernih, keteduhan pinus lebat, hingga akses dekat pos utama.',
+                text: '. Temukan area tepi sungai jernih, keteduhan pinus lebat, hingga akses dekat pos utama.',
               ),
             ],
           ),

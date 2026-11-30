@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../features/home/presentation/screens/home_screen.dart';
 import '../features/katalog/presentation/screens/katalog_screen.dart';
 import 'floating_navbar.dart';
@@ -35,10 +36,7 @@ class _MainDashboardState extends State<MainDashboard> {
           // Dynamic Screen Background
           IndexedStack(
             index: _currentIndex,
-            children: const [
-              HomeScreen(),
-              KatalogScreen(),
-            ],
+            children: const [HomeScreen(), KatalogScreen()],
           ),
 
           // Floating Navigation Bar positioned at bottom center

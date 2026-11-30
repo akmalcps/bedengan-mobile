@@ -103,16 +103,46 @@ class _KatalogScreenState extends State<KatalogScreen> {
   RentalModel _mapToRental(Map<String, dynamic> item) {
     final name = (item['name'] ?? 'Rental Camping').toString().trim();
     final description = (item['description'] ?? '').toString().trim();
-    final tags = _parseTagsList(item['tags'] ?? item['tags_raw']);
     final rawPrice = (item['price_text'] ?? '').toString().trim();
     final priceText = rawPrice.isNotEmpty ? rawPrice : 'Tersedia';
 
-    final List<Map<String, String>> rentalItems = tags.map((tag) {
-      return {
-        'name': tag,
-        'price': priceText,
-      };
-    }).toList();
+    final List<Map<String, String>> rentalItems = [];
+    final rawItems = item['items'];
+    if (rawItems is List && rawItems.isNotEmpty) {
+      for (final rawItem in rawItems) {
+        if (rawItem is Map<String, dynamic>) {
+          final itemName = (rawItem['name'] ?? '').toString().trim();
+          if (itemName.isEmpty) continue;
+          final rawItemPrice = (rawItem['price'] ?? '').toString().trim();
+          final itemPrice = rawItemPrice.isNotEmpty ? rawItemPrice : priceText;
+          final rawItemImageUrl =
+              (rawItem['image_url'] ?? rawItem['imageUrl'] ?? '')
+                  .toString()
+                  .trim();
+          final itemImageUrl = ApiConfig.resolveImageUrl(rawItemImageUrl);
+
+          rentalItems.add({
+            'name': itemName,
+            'price': itemPrice,
+            'image_url': itemImageUrl,
+            'imageUrl': itemImageUrl,
+          });
+        }
+      }
+    }
+
+    // Fallback ke tags jika array items kosong atau data lama
+    if (rentalItems.isEmpty) {
+      final tags = _parseTagsList(item['tags'] ?? item['tags_raw']);
+      for (final tag in tags) {
+        rentalItems.add({
+          'name': tag,
+          'price': priceText,
+          'image_url': '',
+          'imageUrl': '',
+        });
+      }
+    }
 
     final phone = (item['contact_phone'] ?? '').toString().trim();
     final waLink = _buildWaLink(phone, name, 'saya ingin sewa alat camping');

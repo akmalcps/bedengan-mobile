@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../data/models/katalog_models.dart';
@@ -7,28 +8,24 @@ import '../../data/models/katalog_models.dart';
 class RentalItemCard extends StatelessWidget {
   final RentalModel rental;
 
-  const RentalItemCard({
-    super.key,
-    required this.rental,
-  });
+  const RentalItemCard({super.key, required this.rental});
 
   Future<void> _openWhatsApp(BuildContext context) async {
     final Uri url = Uri.parse(rental.waLink);
     try {
-      final launched =
-          await launchUrl(url, mode: LaunchMode.externalApplication);
+      final launched = await launchUrl(
+        url,
+        mode: LaunchMode.externalApplication,
+      );
       if (!launched && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Tidak dapat membuka WhatsApp.'),
-          ),
+          const SnackBar(content: Text('Tidak dapat membuka WhatsApp.')),
         );
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Terjadi kesalahan: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Terjadi kesalahan: $e')));
       }
     }
   }
@@ -36,7 +33,8 @@ class RentalItemCard extends StatelessWidget {
   /// 1. Widget Banner Rental (Cloudinary / Image.network dengan loading & fallback asset lokal)
   Widget _buildBannerImage() {
     final banner = rental.banner_url.trim();
-    final bool hasValidUrl = banner.isNotEmpty &&
+    final bool hasValidUrl =
+        banner.isNotEmpty &&
         (banner.startsWith('http://') || banner.startsWith('https://'));
 
     return ClipRRect(
@@ -83,18 +81,14 @@ class RentalItemCard extends StatelessWidget {
         return Container(
           color: const Color(0xFFDCEAD7),
           child: const Center(
-            child: Icon(
-              Icons.cabin_rounded,
-              size: 44,
-              color: AppColors.forest,
-            ),
+            child: Icon(Icons.cabin_rounded, size: 44, color: AppColors.forest),
           ),
         );
       },
     );
   }
 
-  /// 2. Widget Item Perlengkapan dengan slot gambar dummy 40x40 di sebelah kiri
+  /// 2. Widget Item Perlengkapan dengan slot gambar 40x40 di sebelah kiri
   Widget _buildEquipmentItem(Map<String, String> item) {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -110,26 +104,13 @@ class RentalItemCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Slot gambar dummy lokal 40x40 bersudut melengkung (ClipRRect radius 8)
+          // Slot gambar 40x40 bersudut melengkung (ClipRRect radius 8)
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: SizedBox(
               width: 40,
               height: 40,
-              child: Image.asset(
-                AppAssets.mapPreview,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: AppColors.sageLight,
-                    child: const Icon(
-                      Icons.holiday_village_rounded,
-                      size: 20,
-                      color: AppColors.forest,
-                    ),
-                  );
-                },
-              ),
+              child: _buildEquipmentItemThumbnail(item),
             ),
           ),
           const SizedBox(width: 12),
@@ -150,6 +131,65 @@ class RentalItemCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  /// Thumbnail item perlengkapan (Cloudinary / Image.network dengan loading & fallback asset lokal)
+  Widget _buildEquipmentItemThumbnail(Map<String, String> item) {
+    final imageUrl = (item['image_url'] ?? item['imageUrl'] ?? '').trim();
+    final bool hasValidUrl =
+        imageUrl.isNotEmpty &&
+        (imageUrl.startsWith('http://') || imageUrl.startsWith('https://'));
+
+    if (hasValidUrl) {
+      return Image.network(
+        imageUrl,
+        fit: BoxFit.cover,
+        loadingBuilder: (context, child, progress) {
+          if (progress == null) return child;
+          final expected = progress.expectedTotalBytes;
+          final loaded = progress.cumulativeBytesLoaded;
+          final double? progressVal = (expected != null && expected > 0)
+              ? loaded / expected
+              : null;
+          return Container(
+            color: const Color(0xFFE2EBE2),
+            child: Center(
+              child: SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(
+                  value: progressVal,
+                  color: AppColors.primary,
+                  strokeWidth: 1.5,
+                ),
+              ),
+            ),
+          );
+        },
+        errorBuilder: (context, error, stackTrace) =>
+            _buildAssetEquipmentFallback(),
+      );
+    }
+
+    return _buildAssetEquipmentFallback();
+  }
+
+  /// Fallback dummy lokal jika image_url item null/kosong atau gagal ditarik
+  Widget _buildAssetEquipmentFallback() {
+    return Image.asset(
+      AppAssets.mapPreview,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) {
+        return Container(
+          color: AppColors.sageLight,
+          child: const Icon(
+            Icons.holiday_village_rounded,
+            size: 20,
+            color: AppColors.forest,
+          ),
+        );
+      },
     );
   }
 
