@@ -2,33 +2,53 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 class ApiConfig {
+  static const String _defaultAndroidBaseUrl = 'http://10.0.2.2:5000/api';
+  static const String _envBaseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: _defaultAndroidBaseUrl,
+  );
+  static const bool _hasCustomEnvUrl = bool.hasEnvironment('API_BASE_URL');
+
   static String get baseUrl {
+    if (_hasCustomEnvUrl && _envBaseUrl.trim().isNotEmpty) {
+      final cleaned = _envBaseUrl.trim();
+      return cleaned.endsWith('/')
+          ? cleaned.substring(0, cleaned.length - 1)
+          : cleaned;
+    }
     if (kIsWeb) return 'http://localhost:5000/api';
-    if (Platform.isAndroid) return 'http://10.0.2.2:5000/api';
+    if (Platform.isAndroid) return _defaultAndroidBaseUrl;
     return 'http://localhost:5000/api';
   }
 
   static String get baseImageUrl {
-    if (kIsWeb) return 'http://localhost:5000';
-    if (Platform.isAndroid) return 'http://10.0.2.2:5000';
-    return 'http://localhost:5000';
+    final url = baseUrl;
+    if (url.endsWith('/api')) {
+      return url.substring(0, url.length - 4);
+    }
+    return url;
   }
 
-  static String resolveImageUrl(String path) {
-    if (path.isEmpty) return '';
-    
-    // CEK CLOUDINARY: Jika URL sudah berawalan http/https dari internet, 
-    // langsung kembalikan apa adanya (jangan ditimpa localhost)
-    if (path.startsWith('http://') || path.startsWith('https://')) {
-      return path;
+  static String get groundsEndpoint => '$baseUrl/grounds';
+  static String get catalogsEndpoint => '$baseUrl/catalogs';
+  static String get catalogApplyEndpoint => '$baseUrl/catalogs/apply';
+  static String get chatEndpoint => '$baseUrl/chat';
+
+  static String chatHistoryEndpoint(String sessionId) =>
+      '$baseUrl/chat/history/${Uri.encodeComponent(sessionId)}';
+
+  static String resolveImageUrl(String? path) {
+    if (path == null) return '';
+    final trimmed = path.trim();
+    if (trimmed.isEmpty) return '';
+
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return trimmed;
     }
-    
-    // CEK LOKAL: Jika URL dari folder lokal backend (/uploads/...), 
-    // tambahkan baseUrl agar bisa diakses emulator
-    if (!path.startsWith('/')) {
-      path = '/$path';
+
+    if (trimmed.startsWith('/')) {
+      return '$baseImageUrl$trimmed';
     }
-    return '$baseUrl$path';
+    return '$baseImageUrl/$trimmed';
   }
 }
-

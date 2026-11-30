@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared_widgets/floating_navbar.dart';
-import '../../data/models/ground_model.dart';
-import '../../data/services/ground_service.dart';
-import '../widgets/overall_map_card.dart';
-import '../widgets/ground_item_card.dart';
+import '../viewmodels/ground_viewmodel.dart';
 import '../widgets/etiquette_card.dart';
+import '../widgets/ground_item_card.dart';
+import '../widgets/overall_map_card.dart';
 
 class GroundCampingScreen extends StatefulWidget {
   const GroundCampingScreen({super.key});
@@ -17,21 +17,14 @@ class GroundCampingScreen extends StatefulWidget {
 
 class _GroundCampingScreenState extends State<GroundCampingScreen> {
   int _currentNavIndex = 0;
-  final GroundService _groundService = GroundService();
-  late Future<List<GroundModel>> _groundsFuture;
 
   @override
   void initState() {
     super.initState();
-    _groundsFuture = _groundService.fetchGrounds();
-  }
-
-  Future<void> _refreshGrounds() async {
-    final future = _groundService.fetchGrounds();
-    setState(() {
-      _groundsFuture = future;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<GroundViewModel>().loadGrounds();
     });
-    await future;
   }
 
   @override
@@ -40,98 +33,54 @@ class _GroundCampingScreenState extends State<GroundCampingScreen> {
       backgroundColor: AppColors.background,
       body: Stack(
         children: [
-          // Layer 1 (Background): Scrollable Content
           SafeArea(
             bottom: false,
-            child: RefreshIndicator(
-              color: AppColors.primary,
-              onRefresh: _refreshGrounds,
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(
-                  parent: BouncingScrollPhysics(),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Section 1: Custom App Bar / Header
-                      _buildCustomAppBar(context),
-
-                      const SizedBox(height: 16),
-
-                      // Section 2: Location Chip + Title + Subtitle
-                      _buildHeaderSection(),
-
-                      const SizedBox(height: 20),
-
-                      // Section 3: Overall Map Card
-                      const OverallMapCard(),
-
-                      const SizedBox(height: 24),
-
-                      // Section 4: Title "Daftar Ground (A – M)"
-                      const Text(
-                        'Daftar Ground (A – M)',
-                        style: TextStyle(
-                          fontFamily: 'Plus Jakarta Sans',
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.forest,
-                        ),
+            child: Consumer<GroundViewModel>(
+              builder: (context, vm, _) {
+                return RefreshIndicator(
+                  color: AppColors.primary,
+                  onRefresh: () => vm.loadGrounds(forceRefresh: true),
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(
+                      parent: BouncingScrollPhysics(),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildCustomAppBar(context),
+                          const SizedBox(height: 16),
+                          _buildHeaderSection(),
+                          const SizedBox(height: 20),
+                          const OverallMapCard(),
+                          const SizedBox(height: 24),
+                          const Text(
+                            'Daftar Ground (A – M)',
+                            style: TextStyle(
+                              fontFamily: 'Plus Jakarta Sans',
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.forest,
+                            ),
+                          ),
+                          if (vm.isOfflineFallback) ...[
+                            const SizedBox(height: 10),
+                            _buildOfflineNotice(vm),
+                          ],
+                          const SizedBox(height: 14),
+                          _buildGroundList(vm),
+                          const SizedBox(height: 20),
+                          const EtiquetteCard(),
+                          const SizedBox(height: 120),
+                        ],
                       ),
-
-                      const SizedBox(height: 14),
-
-                      // Section 5: Dynamic List of Ground Cards
-                      FutureBuilder<List<GroundModel>>(
-                        future: _groundsFuture,
-                        builder: (context, snapshot) {
-                          if (snapshot.connectionState ==
-                              ConnectionState.waiting) {
-                            return const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 40.0),
-                              child: Center(
-                                child: CircularProgressIndicator(
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                            );
-                          }
-
-                          final grounds =
-                              (snapshot.hasData && snapshot.data!.isNotEmpty)
-                              ? snapshot.data!
-                              : dummyGrounds;
-
-                          return ListView.separated(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: grounds.length,
-                            separatorBuilder: (context, index) =>
-                                const SizedBox(height: 16),
-                            itemBuilder: (context, index) {
-                              return GroundItemCard(ground: grounds[index]);
-                            },
-                          );
-                        },
-                      ),
-
-                      const SizedBox(height: 20),
-
-                      // Section 6: Etiquette Card
-                      const EtiquetteCard(),
-
-                      // Section 7: Bottom Clearance for Sticky Floating Navbar
-                      const SizedBox(height: 120),
-                    ],
+                    ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
           ),
-
-          // Layer 2 (Foreground): Sticky Floating Navbar at the Bottom
           Positioned(
             bottom: 20,
             left: 0,
@@ -146,6 +95,12 @@ class _GroundCampingScreenState extends State<GroundCampingScreen> {
                   });
                   if (index == 0) {
                     Navigator.pop(context);
+                  } else if (index == 1) {
+                    Navigator.of(context).pushNamedAndRemoveUntil(
+                      '/dashboard',
+                      (route) => false,
+                      arguments: index,
+                    );
                   }
                 },
               ),
@@ -156,14 +111,94 @@ class _GroundCampingScreenState extends State<GroundCampingScreen> {
     );
   }
 
-  /// Custom App Bar with Back Button and Centered BEDENGAN XPLORE Logo
+  Widget _buildOfflineNotice(GroundViewModel vm) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFBEB),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFF5E6B8)),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.wifi_off_rounded,
+            size: 16,
+            color: Color(0xFFB45309),
+          ),
+          const SizedBox(width: 8),
+          const Expanded(
+            child: Text(
+              'Mode cadangan offline aktif. Tarik ke bawah untuk menyinkronkan ulang.',
+              style: TextStyle(
+                fontFamily: 'Plus Jakarta Sans',
+                fontSize: 11.5,
+                color: Color(0xFF92400E),
+              ),
+            ),
+          ),
+          GestureDetector(
+            onTap: () => vm.loadGrounds(forceRefresh: true),
+            child: const Text(
+              'Coba Lagi',
+              style: TextStyle(
+                fontFamily: 'Plus Jakarta Sans',
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: AppColors.forest,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGroundList(GroundViewModel vm) {
+    if (vm.isLoading && vm.grounds.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 40.0),
+        child: Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
+      );
+    }
+
+    final grounds = vm.grounds;
+    if (grounds.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 32.0),
+        child: Center(
+          child: Text(
+            'Zona ground tidak ditemukan.',
+            style: TextStyle(
+              fontFamily: 'Plus Jakarta Sans',
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return ListView.separated(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: grounds.length,
+      separatorBuilder: (context, index) => const SizedBox(height: 16),
+      itemBuilder: (context, index) {
+        return GroundItemCard(ground: grounds[index]);
+      },
+    );
+  }
+
   Widget _buildCustomAppBar(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Back Button
           GestureDetector(
             onTap: () => Navigator.pop(context),
             behavior: HitTestBehavior.opaque,
@@ -180,8 +215,6 @@ class _GroundCampingScreenState extends State<GroundCampingScreen> {
               ),
             ),
           ),
-
-          // Centered Logo & Brand Name
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -203,10 +236,10 @@ class _GroundCampingScreenState extends State<GroundCampingScreen> {
                         ),
                       ),
                     ),
-                    Row(
+                    const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.end,
-                      children: const [
+                      children: [
                         Icon(
                           Icons.landscape_rounded,
                           size: 22,
@@ -245,20 +278,16 @@ class _GroundCampingScreenState extends State<GroundCampingScreen> {
               ),
             ],
           ),
-
-          // Symmetrical spacer for balance
           const SizedBox(width: 44),
         ],
       ),
     );
   }
 
-  /// Header Section with Location Chip, Main Title, and Subtitle
   Widget _buildHeaderSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Location Chip
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
@@ -266,9 +295,9 @@ class _GroundCampingScreenState extends State<GroundCampingScreen> {
             borderRadius: BorderRadius.circular(100),
             border: Border.all(color: AppColors.sageBorder, width: 0.8),
           ),
-          child: Row(
+          child: const Row(
             mainAxisSize: MainAxisSize.min,
-            children: const [
+            children: [
               Icon(
                 Icons.location_on_rounded,
                 size: 14,
@@ -287,10 +316,7 @@ class _GroundCampingScreenState extends State<GroundCampingScreen> {
             ],
           ),
         ),
-
         const SizedBox(height: 10),
-
-        // Main Title
         const Text(
           'Ground Camping\nBedengan',
           style: TextStyle(
@@ -301,10 +327,7 @@ class _GroundCampingScreenState extends State<GroundCampingScreen> {
             height: 1.2,
           ),
         ),
-
         const SizedBox(height: 10),
-
-        // Subtitle Description with Bold Highlights
         RichText(
           text: const TextSpan(
             style: TextStyle(
@@ -324,7 +347,8 @@ class _GroundCampingScreenState extends State<GroundCampingScreen> {
                 ),
               ),
               TextSpan(
-                text: '. Temukan area tepi sungai jernih, keteduhan pinus lebat, hingga akses dekat pos utama.',
+                text:
+                    '. Temukan area tepi sungai jernih, keteduhan pinus lebat, hingga akses dekat pos utama.',
               ),
             ],
           ),
