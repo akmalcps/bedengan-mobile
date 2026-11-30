@@ -46,8 +46,9 @@ class KatalogViewModel extends ChangeNotifier {
           r.description.toLowerCase().contains(query) ||
           r.items.any(
             (i) =>
-                (i['name'] ?? '').toLowerCase().contains(query) ||
-                (i['price'] ?? '').toLowerCase().contains(query),
+                i.name.toLowerCase().contains(query) ||
+                i.price.toLowerCase().contains(query) ||
+                i.unit.toLowerCase().contains(query),
           );
     }).toList();
   }
@@ -61,6 +62,21 @@ class KatalogViewModel extends ChangeNotifier {
           p.description.toLowerCase().contains(query);
     }).toList();
   }
+
+  // 0: Semua, 1: Warung & Kuliner, 2: Fotografer Wedding, 3: Sewa Alat Camping
+  bool get showWarung =>
+      (_selectedFilterIndex == 0 || _selectedFilterIndex == 1) &&
+      filteredWarungs.isNotEmpty;
+
+  bool get showRental =>
+      (_selectedFilterIndex == 0 || _selectedFilterIndex == 3) &&
+      filteredRentals.isNotEmpty;
+
+  bool get showPhotographer =>
+      (_selectedFilterIndex == 0 || _selectedFilterIndex == 2) &&
+      filteredPhotographers.isNotEmpty;
+
+  bool get hasVisibleResults => showWarung || showRental || showPhotographer;
 
   Future<void> loadCatalogs({bool forceRefresh = false}) async {
     if (_isLoading) return;

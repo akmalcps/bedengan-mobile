@@ -1,95 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/utils/url_launcher_helper.dart';
+import '../../../../core/widgets/app_network_image.dart';
 import '../../data/models/katalog_models.dart';
 
 class RentalItemCard extends StatelessWidget {
   final RentalModel rental;
 
-  const RentalItemCard({super.key, required this.rental});
+  const RentalItemCard({
+    super.key,
+    required this.rental,
+  });
 
-  Future<void> _openWhatsApp(BuildContext context) async {
-    final Uri url = Uri.parse(rental.waLink);
-    try {
-      final launched = await launchUrl(
-        url,
-        mode: LaunchMode.externalApplication,
-      );
-      if (!launched && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Tidak dapat membuka WhatsApp.')),
-        );
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Terjadi kesalahan: $e')));
-      }
-    }
-  }
-
-  /// 1. Widget Banner Rental (Cloudinary / Image.network dengan loading & fallback asset lokal)
-  Widget _buildBannerImage() {
-    final banner = rental.banner_url.trim();
-    final bool hasValidUrl =
-        banner.isNotEmpty &&
-        (banner.startsWith('http://') || banner.startsWith('https://'));
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(14),
-      child: SizedBox(
-        height: 150,
-        width: double.infinity,
-        child: hasValidUrl
-            ? Image.network(
-                banner,
-                fit: BoxFit.cover,
-                loadingBuilder: (context, child, progress) {
-                  if (progress == null) return child;
-                  final expected = progress.expectedTotalBytes;
-                  final loaded = progress.cumulativeBytesLoaded;
-                  final double? progressVal = (expected != null && expected > 0)
-                      ? loaded / expected
-                      : null;
-                  return Container(
-                    color: const Color(0xFFE2EBE2),
-                    child: Center(
-                      child: CircularProgressIndicator(
-                        value: progressVal,
-                        color: AppColors.primary,
-                        strokeWidth: 2,
-                      ),
-                    ),
-                  );
-                },
-                errorBuilder: (context, error, stackTrace) =>
-                    _buildAssetBannerFallback(),
-              )
-            : _buildAssetBannerFallback(),
-      ),
-    );
-  }
-
-  /// Fallback dummy lokal jika banner_url null/kosong atau gagal ditarik
-  Widget _buildAssetBannerFallback() {
-    return Image.asset(
-      AppAssets.mapPreview,
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) {
-        return Container(
-          color: const Color(0xFFDCEAD7),
-          child: const Center(
-            child: Icon(Icons.cabin_rounded, size: 44, color: AppColors.forest),
-          ),
-        );
-      },
-    );
-  }
-
-  /// 2. Widget Item Perlengkapan dengan slot gambar 40x40 di sebelah kiri
-  Widget _buildEquipmentItem(Map<String, String> item) {
+  Widget _buildEquipmentItem(RentalEquipmentItem item) {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -104,21 +29,20 @@ class RentalItemCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Slot gambar 40x40 bersudut melengkung (ClipRRect radius 8)
-          ClipRRect(
+          AppNetworkImage(
+            imageUrl: item.imageUrl,
+            width: 40,
+            height: 40,
+            fit: BoxFit.cover,
             borderRadius: BorderRadius.circular(8),
-            child: SizedBox(
-              width: 40,
-              height: 40,
-              child: _buildEquipmentItemThumbnail(item),
-            ),
+            fallbackIcon: Icons.cabin_rounded,
+            fallbackIconSize: 20,
+            loadingIndicatorSize: 16,
           ),
           const SizedBox(width: 12),
-
-          // Nama Item (rata tengah vertikal terhadap gambar)
           Expanded(
             child: Text(
-              item['name'] ?? '',
+              item.name,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -131,65 +55,6 @@ class RentalItemCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  /// Thumbnail item perlengkapan (Cloudinary / Image.network dengan loading & fallback asset lokal)
-  Widget _buildEquipmentItemThumbnail(Map<String, String> item) {
-    final imageUrl = (item['image_url'] ?? item['imageUrl'] ?? '').trim();
-    final bool hasValidUrl =
-        imageUrl.isNotEmpty &&
-        (imageUrl.startsWith('http://') || imageUrl.startsWith('https://'));
-
-    if (hasValidUrl) {
-      return Image.network(
-        imageUrl,
-        fit: BoxFit.cover,
-        loadingBuilder: (context, child, progress) {
-          if (progress == null) return child;
-          final expected = progress.expectedTotalBytes;
-          final loaded = progress.cumulativeBytesLoaded;
-          final double? progressVal = (expected != null && expected > 0)
-              ? loaded / expected
-              : null;
-          return Container(
-            color: const Color(0xFFE2EBE2),
-            child: Center(
-              child: SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(
-                  value: progressVal,
-                  color: AppColors.primary,
-                  strokeWidth: 1.5,
-                ),
-              ),
-            ),
-          );
-        },
-        errorBuilder: (context, error, stackTrace) =>
-            _buildAssetEquipmentFallback(),
-      );
-    }
-
-    return _buildAssetEquipmentFallback();
-  }
-
-  /// Fallback dummy lokal jika image_url item null/kosong atau gagal ditarik
-  Widget _buildAssetEquipmentFallback() {
-    return Image.asset(
-      AppAssets.mapPreview,
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) {
-        return Container(
-          color: AppColors.sageLight,
-          child: const Icon(
-            Icons.holiday_village_rounded,
-            size: 20,
-            color: AppColors.forest,
-          ),
-        );
-      },
     );
   }
 
@@ -216,7 +81,6 @@ class RentalItemCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Nama Rental
           Text(
             rental.name,
             style: const TextStyle(
@@ -226,15 +90,19 @@ class RentalItemCard extends StatelessWidget {
               color: AppColors.forest,
             ),
           ),
-
           const SizedBox(height: 10),
-
-          // 1. Foto Banner Rental
-          _buildBannerImage(),
-
+          AppNetworkImage(
+            imageUrl: rental.bannerUrl,
+            width: double.infinity,
+            height: 150,
+            fit: BoxFit.cover,
+            borderRadius: BorderRadius.circular(14),
+            fallbackAsset: AppAssets.mapPreview,
+            fallbackIcon: Icons.cabin_rounded,
+            fallbackIconSize: 44,
+            loadingIndicatorSize: 24,
+          ),
           const SizedBox(height: 12),
-
-          // Deskripsi Rental
           Text(
             rental.description,
             style: const TextStyle(
@@ -245,10 +113,7 @@ class RentalItemCard extends StatelessWidget {
               height: 1.45,
             ),
           ),
-
           const SizedBox(height: 16),
-
-          // Label Daftar Perlengkapan
           const Text(
             'Pilihan Perlengkapan Camping:',
             style: TextStyle(
@@ -258,25 +123,21 @@ class RentalItemCard extends StatelessWidget {
               color: AppColors.forest,
             ),
           ),
-
           const SizedBox(height: 10),
-
-          // 2. Daftar Item Perlengkapan (Row dengan slot gambar di sebelah kiri)
           Column(
-            children: rental.items
-                .map((item) => _buildEquipmentItem(item))
-                .toList(),
+            children: rental.items.map(_buildEquipmentItem).toList(),
           ),
-
           const SizedBox(height: 8),
-
-          // Action Button: "Hubungi WA >"
           GestureDetector(
-            onTap: () => _openWhatsApp(context),
+            onTap: () => UrlLauncherHelper.openUrl(
+              context,
+              rental.waLink,
+              errorMessage: 'Tidak dapat membuka WhatsApp.',
+            ),
             behavior: HitTestBehavior.opaque,
-            child: Row(
+            child: const Row(
               mainAxisSize: MainAxisSize.min,
-              children: const [
+              children: [
                 Text(
                   'Hubungi WA',
                   style: TextStyle(

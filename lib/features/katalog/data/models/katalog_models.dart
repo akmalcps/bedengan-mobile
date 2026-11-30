@@ -1,3 +1,25 @@
+import 'dart:convert';
+
+import '../../../../core/constants/api_config.dart';
+import '../../../../core/utils/url_launcher_helper.dart';
+
+List<String> parseCatalogTags(dynamic rawTags) {
+  if (rawTags is List) {
+    return rawTags
+        .map((e) => e.toString().trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+  }
+  if (rawTags is String && rawTags.trim().isNotEmpty) {
+    return rawTags
+        .split(',')
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+  }
+  return [];
+}
+
 class WarungModel {
   final String name;
   final String time;
@@ -12,50 +34,150 @@ class WarungModel {
     required this.menus,
     required this.waLink,
   });
+
+  factory WarungModel.fromJson(Map<String, dynamic> json) {
+    final name = (json['name'] ?? 'Warung Bedengan').toString().trim();
+    final rawTime = (json['operating_hours'] ?? '').toString().trim();
+    final time = rawTime.isNotEmpty ? rawTime : '07.00 - 21.00';
+    final description = (json['description'] ?? '').toString().trim();
+    final menus = parseCatalogTags(json['tags'] ?? json['tags_raw']);
+    final phone = (json['contact_phone'] ?? '').toString().trim();
+    final waLink = UrlLauncherHelper.buildWhatsAppUrl(
+      phone,
+      message: 'Halo $name, saya ingin pesan makanan/minuman',
+    );
+
+    return WarungModel(
+      name: name,
+      time: time,
+      description: description,
+      menus: menus,
+      waLink: waLink,
+    );
+  }
 }
 
 class RentalEquipmentItem {
   final String name;
   final String price;
-  final String? imageUrl;
+  final String unit;
+  final String availability;
+  final String imageUrl;
 
   const RentalEquipmentItem({
     required this.name,
     required this.price,
-    this.imageUrl,
+    this.unit = '',
+    this.availability = 'Tersedia',
+    this.imageUrl = '',
   });
 
-  // ignore: non_constant_identifier_names
-  String get image_url => imageUrl ?? '';
+  factory RentalEquipmentItem.fromJson(
+    Map<dynamic, dynamic> json, {
+    String fallbackPrice = 'Tersedia',
+  }) {
+    final name = (json['name'] ?? '').toString().trim();
+    final rawPrice = (json['price'] ?? '').toString().trim();
+    final unit = (json['unit'] ?? '').toString().trim();
+    final rawAvailability = (json['availability'] ?? json['status'] ?? '')
+        .toString()
+        .trim();
+    final rawImage = (json['image_url'] ??
+            json['imageUrl'] ??
+            json['image'] ??
+            json['photo_url'] ??
+            '')
+        .toString()
+        .trim();
 
-  Map<String, String> toMap() => {
-        'name': name,
-        'price': price,
-        'image_url': imageUrl ?? '',
-        'imageUrl': imageUrl ?? '',
-      };
+    return RentalEquipmentItem(
+      name: name,
+      price: rawPrice.isNotEmpty ? rawPrice : fallbackPrice,
+      unit: unit,
+      availability: rawAvailability.isNotEmpty ? rawAvailability : 'Tersedia',
+      imageUrl: ApiConfig.resolveImageUrl(rawImage),
+    );
+  }
 }
 
 class RentalModel {
   final String name;
   final String description;
-  final List<Map<String, String>> items;
+  final List<RentalEquipmentItem> items;
   final String waLink;
-  final String? bannerUrl;
+  final String bannerUrl;
 
   const RentalModel({
     required this.name,
     required this.description,
     required this.items,
     required this.waLink,
-    this.bannerUrl,
+    this.bannerUrl = '',
   });
 
-  /// Alias getter agar kompatibel dengan banner_url dan image_url dari backend API
-  // ignore: non_constant_identifier_names
-  String get banner_url => bannerUrl ?? '';
-  // ignore: non_constant_identifier_names
-  String get image_url => bannerUrl ?? '';
+  factory RentalModel.fromJson(Map<String, dynamic> json) {
+    final name = (json['name'] ?? 'Rental Camping').toString().trim();
+    final description = (json['description'] ?? '').toString().trim();
+    final rawPrice = (json['price_text'] ?? '').toString().trim();
+    final priceText = rawPrice.isNotEmpty ? rawPrice : 'Tersedia';
+
+    final List<RentalEquipmentItem> rentalItems = [];
+    dynamic rawItems = json['items'];
+
+    // Mendukung array items baik berupa List langsung maupun JSON string dari backend
+    if (rawItems is String && rawItems.trim().isNotEmpty) {
+      try {
+        rawItems = jsonDecode(rawItems);
+      } catch (_) {
+        rawItems = null;
+      }
+    }
+
+    if (rawItems is List && rawItems.isNotEmpty) {
+      for (final rawItem in rawItems) {
+        if (rawItem is Map) {
+          final parsed = RentalEquipmentItem.fromJson(
+            rawItem,
+            fallbackPrice: priceText,
+          );
+          if (parsed.name.isNotEmpty) {
+            rentalItems.add(parsed);
+          }
+        }
+      }
+    }
+
+    // Fallback ke tags/tags_raw bila array items kosong (kompatibilitas data lama)
+    if (rentalItems.isEmpty) {
+      final tags = parseCatalogTags(json['tags'] ?? json['tags_raw']);
+      for (final tag in tags) {
+        rentalItems.add(
+          RentalEquipmentItem(
+            name: tag,
+            price: priceText,
+          ),
+        );
+      }
+    }
+
+    final phone = (json['contact_phone'] ?? '').toString().trim();
+    final waLink = UrlLauncherHelper.buildWhatsAppUrl(
+      phone,
+      message: 'Halo $name, saya ingin sewa alat camping',
+    );
+
+    final rawBannerUrl =
+        (json['banner_url'] ?? json['image_url'] ?? '').toString().trim();
+    final bannerUrl = ApiConfig.resolveImageUrl(rawBannerUrl);
+
+    return RentalModel(
+      name: name,
+      description: description,
+      items: rentalItems,
+      waLink: waLink,
+      bannerUrl: bannerUrl,
+    );
+  }
 }
 
 class PhotographerModel {
@@ -74,104 +196,54 @@ class PhotographerModel {
     required this.igLink,
     this.avatarInitials,
   });
-}
 
-// ==================== DUMMY DATA ====================
+  factory PhotographerModel.fromJson(Map<String, dynamic> json) {
+    final name = (json['name'] ?? 'Fotografer Bedengan').toString().trim();
+    String rawHandle = (json['social_handle'] ?? '').toString().trim();
+    if (rawHandle.isEmpty) {
+      final slug = name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+      rawHandle = '@${slug.isNotEmpty ? slug : 'bedengan.photo'}';
+    } else if (!rawHandle.startsWith('@')) {
+      rawHandle = '@$rawHandle';
+    }
 
-final List<WarungModel> dummyWarungs = [
-  const WarungModel(
-    name: 'Warung Soto Bedengan',
-    time: '08.00–20.00',
-    description: 'Menyediakan Aneka Makanan Serta Minuman.',
-    menus: [
-      'Soto Ayam',
-      'Aneka Minuman',
-      'Aneka Mie',
-      'Aneka Lalapan',
-    ],
-    waLink: 'https://wa.me/6281234567890?text=Halo%20Warung%20Soto%20Bedengan,%20saya%20ingin%20pesan%20makanan',
-  ),
-  const WarungModel(
-    name: 'Warung Bu Diroh',
-    time: '06.00 - 22.00',
-    description: 'Menyediakan Aneka Makanan Serta Rental Tikar',
-    menus: [
-      'Nasi Rawon',
-      'Aneka Lalapan',
-      'Olahan Degan dan Susu Sapi Segar',
-    ],
-    waLink: 'https://wa.me/6281234567891?text=Halo%20Warung%20Bu%20Diroh,%20apakah%20buka%20hari%20ini?',
-  ),
-  const WarungModel(
-    name: 'Warung Barokah',
-    time: '07.00 - 23.00',
-    description: 'Pusat Makanan Hangat Serta Menyediakan Jas Hujan',
-    menus: [
-      'Bakso dan Mie',
-      'Aneka Soto',
-      'Aneka Minuman Segar dan Hangat',
-    ],
-    waLink: 'https://wa.me/6281234567892?text=Halo%20Warung%20Barokah,%20saya%20ingin%20tanya%20menu%20dan%20jas%20hujan',
-  ),
-];
+    final cleanHandle = rawHandle.replaceFirst(RegExp(r'^@'), '');
+    final rawLocation = (json['location_note'] ?? '').toString().trim();
+    final rawPrice = (json['price_text'] ?? '').toString().trim();
+    final subtitlePart = rawLocation.isNotEmpty
+        ? rawLocation
+        : (rawPrice.isNotEmpty ? rawPrice : 'Only-MLG');
+    final title = '$name | $subtitlePart';
 
-final List<RentalModel> dummyRentals = [
-  const RentalModel(
-    name: 'Bedengan Camp Rental',
-    description: 'Penyedia resmi peralatan berkemah terlengkap siap pakai',
-    bannerUrl:
-        'https://images.unsplash.com/photo-1510312305653-8ed496efae75?q=80&w=800&auto=format&fit=crop',
-    items: [
-      {
-        'name': 'Tenda',
-        'price': 'Rp 60.000 /mlm',
-        'image_url': '',
-      },
-      {
-        'name': 'Paket Meja + Kursi',
-        'price': 'Rp 90.000',
-        'image_url': '',
-      },
-      {
-        'name': 'Kompor Kotak',
-        'price': 'Rp 25.000 /set',
-        'image_url': '',
-      },
-      {
-        'name': 'Lampu Tenda',
-        'price': 'Rp 10.000 /pcs',
-        'image_url': '',
-      },
-    ],
-    waLink: 'https://wa.me/6281234567893?text=Halo%20Bedengan%20Camp%20Rental,%20saya%20ingin%20sewa%20alat%20camping',
-  ),
-];
+    final nameParts =
+        name.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    String initials = 'PH';
+    if (nameParts.length >= 2) {
+      initials = '${nameParts[0][0]}${nameParts[1][0]}'.toUpperCase();
+    } else if (nameParts.length == 1 && nameParts[0].length >= 2) {
+      initials = nameParts[0].substring(0, 2).toUpperCase();
+    }
 
-final List<PhotographerModel> dummyPhotographers = [
-  const PhotographerModel(
-    username: '@alanpicture.id',
-    title: 'Foto & Video Wedding | Only-MLG',
-    avatarInitials: 'AP',
-    imageUrls: [
+    final resolvedUrl = ApiConfig.resolveImageUrl(json['image_url']?.toString());
+    const List<String> defaultSamples = [
       'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=600&auto=format&fit=crop',
       'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=600&auto=format&fit=crop',
       'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?q=80&w=600&auto=format&fit=crop',
-    ],
-    description:
-        'Spesialis foto wedding dengan tema alam yang hangat dan bisa disesuaikan oleh customer.',
-    igLink: 'https://instagram.com/alanpicture.id',
-  ),
-  const PhotographerModel(
-    username: '@ziestoria',
-    title: 'Fotografer Stories | Based-SDA- SBY',
-    avatarInitials: 'ZS',
-    imageUrls: [
-      'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?q=80&w=600&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=600&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1532712938310-34cb3982ef74?q=80&w=600&auto=format&fit=crop',
-    ],
-    description:
-        'Menyediakan properti piknik estetik kayu, kain etnik, hammock, dan lentera hangat untuk sesi romantis.',
-    igLink: 'https://instagram.com/ziestoria',
-  ),
-];
+    ];
+    final List<String> imageUrls = resolvedUrl.isNotEmpty
+        ? [resolvedUrl, defaultSamples[1], defaultSamples[2]]
+        : defaultSamples;
+
+    final description = (json['description'] ?? '').toString().trim();
+    final igLink = 'https://instagram.com/$cleanHandle';
+
+    return PhotographerModel(
+      username: rawHandle,
+      title: title,
+      avatarInitials: initials,
+      imageUrls: imageUrls,
+      description: description,
+      igLink: igLink,
+    );
+  }
+}

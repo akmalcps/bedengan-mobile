@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/utils/url_launcher_helper.dart';
 import '../../data/models/katalog_models.dart';
 
 class WarungItemCard extends StatelessWidget {
@@ -10,26 +11,6 @@ class WarungItemCard extends StatelessWidget {
     super.key,
     required this.warung,
   });
-
-  Future<void> _openWhatsApp(BuildContext context) async {
-    final Uri url = Uri.parse(warung.waLink);
-    try {
-      final launched = await launchUrl(url, mode: LaunchMode.externalApplication);
-      if (!launched && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Tidak dapat membuka WhatsApp.'),
-          ),
-        );
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Terjadi kesalahan: $e')),
-        );
-      }
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +35,6 @@ class WarungItemCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Row: Title & Time Badge
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -91,10 +71,7 @@ class WarungItemCard extends StatelessWidget {
               ),
             ],
           ),
-
           const SizedBox(height: 6),
-
-          // Description
           Text(
             warung.description,
             style: const TextStyle(
@@ -105,10 +82,7 @@ class WarungItemCard extends StatelessWidget {
               color: AppColors.textSecondary,
             ),
           ),
-
           const SizedBox(height: 12),
-
-          // Menu Chips (Wrap)
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -138,16 +112,17 @@ class WarungItemCard extends StatelessWidget {
               );
             }).toList(),
           ),
-
           const SizedBox(height: 12),
-
-          // Action Button: "Hubungi WA >"
           GestureDetector(
-            onTap: () => _openWhatsApp(context),
+            onTap: () => UrlLauncherHelper.openUrl(
+              context,
+              warung.waLink,
+              errorMessage: 'Tidak dapat membuka WhatsApp.',
+            ),
             behavior: HitTestBehavior.opaque,
-            child: Row(
+            child: const Row(
               mainAxisSize: MainAxisSize.min,
-              children: const [
+              children: [
                 Text(
                   'Hubungi WA',
                   style: TextStyle(
