@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../data/repositories/home_repository.dart';
+import '../../data/models/home_models.dart';
 
 class AboutBedenganCard extends StatelessWidget {
   final String? description;

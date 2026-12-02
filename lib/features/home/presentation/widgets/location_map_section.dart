@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/url_launcher_helper.dart';
-import '../../data/repositories/home_repository.dart';
+import '../../data/models/home_models.dart';
 
 class LocationMapSection extends StatelessWidget {
   final HomeLocationInfo? locationInfo;

@@ -38,10 +38,6 @@ class GroundModel {
     this.facility2Icon,
   });
 
-  /// Alias getter agar kompatibel dengan properti snake_case image_url dari backend API
-  // ignore: non_constant_identifier_names
-  String get image_url => imageUrl;
-
   /// Factory untuk mem-parsing data Ground dari response JSON API backend GET /grounds
   factory GroundModel.fromJson(Map<String, dynamic> json) {
     // 1. Parsing image_url dari Cloudinary/backend dengan fallback resolver
