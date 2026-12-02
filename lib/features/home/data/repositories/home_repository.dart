@@ -1,6 +1,4 @@
-import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -196,75 +194,6 @@ class HomeRepository {
     } catch (e) {
       return getFallbackHomeData(
         errorMessage: e.toString().replaceFirst('Exception: ', ''),
-      );
-    }
-  }
-
-  Future<void> submitReview({
-    required String reviewerName,
-    required int rating,
-    required String comment,
-    String visitDate = 'Hari ini',
-  }) async {
-    try {
-      final uri = Uri.parse(ApiConfig.homeReviewsEndpoint);
-      final response = await _client
-          .post(
-            uri,
-            headers: const {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-            },
-            body: jsonEncode({
-              'visitor_name': reviewerName.trim(),
-              'rating': rating,
-              'comment': comment.trim(),
-              'visit_date': visitDate,
-            }),
-          )
-          .timeout(const Duration(seconds: 15));
-
-      Map<String, dynamic> decoded = {};
-      try {
-        final raw = jsonDecode(response.body);
-        if (raw is Map) {
-          decoded = raw.map((k, v) => MapEntry(k.toString(), v));
-        }
-      } catch (_) {}
-
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        return;
-      }
-
-      if (response.statusCode == 429) {
-        throw Exception(
-          decoded['message']?.toString() ??
-              'Pengiriman ulasan terlalu sering. Tunggu beberapa saat lalu coba lagi.',
-        );
-      }
-
-      if (response.statusCode == 400) {
-        throw Exception(
-          decoded['message']?.toString() ??
-              'Data ulasan belum valid. Periksa kembali nama, rating, dan komentar Anda.',
-        );
-      }
-
-      throw Exception(
-        decoded['message']?.toString() ??
-            'Gagal mengirim ulasan (HTTP ${response.statusCode}).',
-      );
-    } on TimeoutException {
-      throw Exception(
-        'Waktu tunggu habis saat mengirim ulasan. Periksa koneksi internet Anda.',
-      );
-    } on SocketException {
-      throw Exception(
-        'Tidak dapat terhubung ke server Bedengan Xplore. Pastikan internet aktif.',
-      );
-    } on http.ClientException {
-      throw Exception(
-        'Gangguan jaringan saat mengirim ulasan. Silakan coba lagi.',
       );
     }
   }

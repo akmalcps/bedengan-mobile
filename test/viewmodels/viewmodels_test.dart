@@ -51,8 +51,6 @@ class _FakeKatalogRepository extends KatalogRepository {
 }
 
 class _FakeHomeRepository extends HomeRepository {
-  int submitCount = 0;
-
   @override
   Future<HomeDataResult> fetchHomeData() async {
     return HomeDataResult(
@@ -74,16 +72,6 @@ class _FakeHomeRepository extends HomeRepository {
       carouselItems: getCarouselItems(),
       isOfflineFallback: false,
     );
-  }
-
-  @override
-  Future<void> submitReview({
-    required String reviewerName,
-    required int rating,
-    required String comment,
-    String visitDate = 'Hari ini',
-  }) async {
-    submitCount++;
   }
 }
 
@@ -218,36 +206,19 @@ void main() {
     });
   });
 
-  group('HomeViewModel & RegisterVendorViewModel validation', () {
-    test('HomeViewModel memvalidasi form ulasan dan mengirim ulasan valid',
+  group('HomeViewModel & RegisterVendorViewModel', () {
+    test('HomeViewModel memuat data beranda, daftar ulasan, & rating Google Maps',
         () async {
       final fakeRepo = _FakeHomeRepository();
       final vm = HomeViewModel(repository: fakeRepo);
 
-      expect(
-        await vm.submitReview(reviewerName: '', rating: 5, comment: 'Bagus'),
-        isFalse,
-      );
-      expect(
-        await vm.submitReview(reviewerName: 'Ali', rating: 0, comment: 'Bagus'),
-        isFalse,
-      );
-      expect(
-        await vm.submitReview(
-          reviewerName: 'Ali',
-          rating: 5,
-          comment: 'x' * 501,
-        ),
-        isFalse,
-      );
-
-      final ok = await vm.submitReview(
-        reviewerName: 'Ali',
-        rating: 5,
-        comment: 'Pengalaman camping terbaik!',
-      );
-      expect(ok, isTrue);
-      expect(fakeRepo.submitCount, equals(1));
+      await vm.loadHomeData();
+      expect(vm.aboutDescription, equals('Deskripsi uji Bedengan'));
+      expect(vm.visitorReviews.length, equals(1));
+      expect(vm.visitorReviews.first.name, equals('Budi Santoso'));
+      expect(vm.averageRating, equals(5.0));
+      expect(vm.googleMapsRating.rating, greaterThan(0));
+      expect(vm.isOfflineFallback, isFalse);
     });
 
     test('RegisterVendorViewModel memvalidasi format nomor WhatsApp Indonesia',

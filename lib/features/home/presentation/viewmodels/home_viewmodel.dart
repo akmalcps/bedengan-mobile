@@ -3,9 +3,6 @@ import 'package:flutter/foundation.dart';
 import '../../data/repositories/home_repository.dart';
 
 class HomeViewModel extends ChangeNotifier {
-  static const int maxReviewerNameLength = 80;
-  static const int maxCommentLength = 500;
-
   final HomeRepository _repository;
 
   late List<HomeCarouselItem> _carouselItems;
@@ -20,9 +17,7 @@ class HomeViewModel extends ChangeNotifier {
   bool _isLoading = false;
   bool _hasLoaded = false;
   bool _isOfflineFallback = false;
-  bool _isSubmittingReview = false;
   String? _errorMessage;
-  String? _reviewErrorMessage;
 
   HomeViewModel({HomeRepository? repository})
       : _repository = repository ?? HomeRepository() {
@@ -47,9 +42,7 @@ class HomeViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
   bool get hasLoaded => _hasLoaded;
   bool get isOfflineFallback => _isOfflineFallback;
-  bool get isSubmittingReview => _isSubmittingReview;
   String? get errorMessage => _errorMessage;
-  String? get reviewErrorMessage => _reviewErrorMessage;
 
   double get averageRating {
     if (_visitorReviews.isEmpty) return 4.9;
@@ -83,65 +76,5 @@ class HomeViewModel extends ChangeNotifier {
     if (_currentCarouselIndex == index) return;
     _currentCarouselIndex = index;
     notifyListeners();
-  }
-
-  Future<bool> submitReview({
-    required String reviewerName,
-    required int rating,
-    required String comment,
-  }) async {
-    if (_isSubmittingReview) return false;
-
-    final cleanName = reviewerName.trim();
-    final cleanComment = comment.trim();
-
-    if (cleanName.isEmpty) {
-      _reviewErrorMessage = 'Nama pengunjung wajib diisi.';
-      notifyListeners();
-      return false;
-    }
-    if (cleanName.length > maxReviewerNameLength) {
-      _reviewErrorMessage =
-          'Nama pengunjung maksimal $maxReviewerNameLength karakter.';
-      notifyListeners();
-      return false;
-    }
-    if (rating < 1 || rating > 5) {
-      _reviewErrorMessage = 'Pilih rating bintang antara 1 sampai 5.';
-      notifyListeners();
-      return false;
-    }
-    if (cleanComment.isEmpty) {
-      _reviewErrorMessage = 'Komentar ulasan wajib diisi.';
-      notifyListeners();
-      return false;
-    }
-    if (cleanComment.length > maxCommentLength) {
-      _reviewErrorMessage =
-          'Komentar ulasan maksimal $maxCommentLength karakter.';
-      notifyListeners();
-      return false;
-    }
-
-    _isSubmittingReview = true;
-    _reviewErrorMessage = null;
-    notifyListeners();
-
-    try {
-      await _repository.submitReview(
-        reviewerName: cleanName,
-        rating: rating,
-        comment: cleanComment,
-      );
-      _isSubmittingReview = false;
-      notifyListeners();
-      await loadHomeData(forceRefresh: true);
-      return true;
-    } catch (e) {
-      _reviewErrorMessage = e.toString().replaceFirst('Exception: ', '');
-      _isSubmittingReview = false;
-      notifyListeners();
-      return false;
-    }
   }
 }
