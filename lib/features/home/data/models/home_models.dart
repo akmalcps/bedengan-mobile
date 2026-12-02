@@ -112,6 +112,78 @@ class HomeFeesInfo {
   });
 }
 
+class GoogleMapsRatingInfo {
+  static const double defaultRating = 4.6;
+  static const int defaultTotalReviews = 6800;
+  static const String defaultPlaceUrl =
+      'https://www.google.com/maps/search/?api=1&query=-7.9396234,112.5310838';
+
+  final double rating;
+  final int totalReviews;
+  final String placeUrl;
+
+  const GoogleMapsRatingInfo({
+    this.rating = defaultRating,
+    this.totalReviews = defaultTotalReviews,
+    this.placeUrl = defaultPlaceUrl,
+  });
+
+  factory GoogleMapsRatingInfo.fromConfigs(Map<dynamic, dynamic>? configs) {
+    if (configs == null) {
+      return const GoogleMapsRatingInfo();
+    }
+
+    final rawRating = configs['gmaps_rating'];
+    double? parsedRating;
+    if (rawRating is num) {
+      parsedRating = rawRating.toDouble();
+    } else if (rawRating != null) {
+      final normalized = rawRating.toString().trim().replaceAll(',', '.');
+      parsedRating = double.tryParse(normalized);
+    }
+    final safeRating =
+        (parsedRating != null && parsedRating > 0 && parsedRating <= 5.0)
+            ? parsedRating
+            : defaultRating;
+
+    final rawTotal = configs['gmaps_total_reviews'];
+    int? parsedTotal;
+    if (rawTotal is num) {
+      parsedTotal = rawTotal.toInt();
+    } else if (rawTotal != null) {
+      final digitsOnly = rawTotal.toString().replaceAll(RegExp(r'[^0-9]'), '');
+      if (digitsOnly.isNotEmpty) {
+        parsedTotal = int.tryParse(digitsOnly);
+      }
+    }
+    final safeTotal =
+        (parsedTotal != null && parsedTotal > 0) ? parsedTotal : defaultTotalReviews;
+
+    final rawUrl = (configs['gmaps_place_url'] ?? '').toString().trim();
+    final safeUrl = (rawUrl.isNotEmpty &&
+            (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')))
+        ? rawUrl
+        : defaultPlaceUrl;
+
+    return GoogleMapsRatingInfo(
+      rating: safeRating,
+      totalReviews: safeTotal,
+      placeUrl: safeUrl,
+    );
+  }
+
+  String get formattedRating => rating.toStringAsFixed(1);
+
+  String get formattedTotalReviews => formatIndonesianThousands(totalReviews);
+
+  static String formatIndonesianThousands(int value) {
+    return value.toString().replaceAllMapped(
+          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+          (match) => '${match[1]}.',
+        );
+  }
+}
+
 class HomeDataResult {
   final String aboutDescription;
   final HomeLocationInfo locationInfo;
@@ -119,6 +191,7 @@ class HomeDataResult {
   final List<VisitorReviewItem> reviews;
   final List<HomeCarouselItem> carouselItems;
   final String overallMapUrl;
+  final GoogleMapsRatingInfo googleMapsRating;
   final bool isOfflineFallback;
   final String? errorMessage;
 
@@ -129,6 +202,7 @@ class HomeDataResult {
     required this.reviews,
     required this.carouselItems,
     this.overallMapUrl = '',
+    this.googleMapsRating = const GoogleMapsRatingInfo(),
     this.isOfflineFallback = false,
     this.errorMessage,
   });

@@ -173,11 +173,13 @@ class HomeRepository {
 
       final rawConfigs = rawData['configs'];
       String overallMapUrl = '';
+      GoogleMapsRatingInfo googleMapsRating = const GoogleMapsRatingInfo();
       if (rawConfigs is Map) {
         overallMapUrl = ApiConfig.resolveImageUrl(
           (rawConfigs['overall_map_url'] ?? rawConfigs['ground_map_url'] ?? '')
               .toString(),
         );
+        googleMapsRating = GoogleMapsRatingInfo.fromConfigs(rawConfigs);
       }
 
       return HomeDataResult(
@@ -188,6 +190,7 @@ class HomeRepository {
         reviews: parsedReviews.isNotEmpty ? parsedReviews : getFallbackReviews(),
         carouselItems: getCarouselItems(),
         overallMapUrl: overallMapUrl,
+        googleMapsRating: googleMapsRating,
         isOfflineFallback: false,
       );
     } catch (e) {

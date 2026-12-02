@@ -14,6 +14,7 @@ class HomeViewModel extends ChangeNotifier {
   late HomeFeesInfo _feesInfo;
   late String _aboutDescription;
   String _overallMapUrl = '';
+  late GoogleMapsRatingInfo _googleMapsRating;
 
   int _currentCarouselIndex = 0;
   bool _isLoading = false;
@@ -31,6 +32,7 @@ class HomeViewModel extends ChangeNotifier {
     _locationInfo = fallback.locationInfo;
     _feesInfo = fallback.feesInfo;
     _aboutDescription = fallback.aboutDescription;
+    _googleMapsRating = fallback.googleMapsRating;
   }
 
   List<HomeCarouselItem> get carouselItems => List.unmodifiable(_carouselItems);
@@ -40,6 +42,7 @@ class HomeViewModel extends ChangeNotifier {
   HomeFeesInfo get feesInfo => _feesInfo;
   String get aboutDescription => _aboutDescription;
   String get overallMapUrl => _overallMapUrl;
+  GoogleMapsRatingInfo get googleMapsRating => _googleMapsRating;
   int get currentCarouselIndex => _currentCarouselIndex;
   bool get isLoading => _isLoading;
   bool get hasLoaded => _hasLoaded;
@@ -68,6 +71,7 @@ class HomeViewModel extends ChangeNotifier {
     _visitorReviews = result.reviews;
     _carouselItems = result.carouselItems;
     _overallMapUrl = result.overallMapUrl;
+    _googleMapsRating = result.googleMapsRating;
     _isOfflineFallback = result.isOfflineFallback;
     _errorMessage = result.errorMessage;
     _hasLoaded = true;
