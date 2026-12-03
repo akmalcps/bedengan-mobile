@@ -26,6 +26,7 @@ class WarungModel {
   final String description;
   final List<String> menus;
   final String waLink;
+  final String imageUrl;
 
   const WarungModel({
     required this.name,
@@ -33,6 +34,7 @@ class WarungModel {
     required this.description,
     required this.menus,
     required this.waLink,
+    this.imageUrl = '',
   });
 
   factory WarungModel.fromJson(Map<String, dynamic> json) {
@@ -46,6 +48,11 @@ class WarungModel {
       phone,
       message: 'Halo $name, saya ingin pesan makanan/minuman',
     );
+    final rawImageUrl =
+        (json['image_url'] ?? json['imageUrl'] ?? json['banner_url'] ?? '')
+            .toString()
+            .trim();
+    final imageUrl = ApiConfig.resolveImageUrl(rawImageUrl);
 
     return WarungModel(
       name: name,
@@ -53,6 +60,7 @@ class WarungModel {
       description: description,
       menus: menus,
       waLink: waLink,
+      imageUrl: imageUrl,
     );
   }
 }

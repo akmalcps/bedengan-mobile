@@ -10,6 +10,43 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  group('WarungModel.fromJson', () {
+    test('meresolusi image_url relatif (/uploads/...) dan Cloudinary dengan benar',
+        () {
+      final relativeWarung = WarungModel.fromJson({
+        'name': 'Warung Soto Bedengan',
+        'operating_hours': '07.00 - 20.00',
+        'description': 'Soto hangat dan kopi tubruk',
+        'tags_raw': 'Soto Ayam, Kopi',
+        'contact_phone': '081234567890',
+        'image_url': '/uploads/catalogs/warung_soto.jpg',
+      });
+
+      expect(relativeWarung.name, equals('Warung Soto Bedengan'));
+      expect(
+        relativeWarung.imageUrl,
+        equals('${ApiConfig.baseImageUrl}/uploads/catalogs/warung_soto.jpg'),
+      );
+      expect(relativeWarung.menus, equals(['Soto Ayam', 'Kopi']));
+      expect(relativeWarung.waLink, contains('https://wa.me/6281234567890'));
+
+      final cloudinaryWarung = WarungModel.fromJson({
+        'name': 'Warung Barokah',
+        'image_url': 'https://res.cloudinary.com/demo/warung.jpg',
+      });
+      expect(
+        cloudinaryWarung.imageUrl,
+        equals('https://res.cloudinary.com/demo/warung.jpg'),
+      );
+
+      final emptyImageWarung = WarungModel.fromJson({
+        'name': 'Warung Tanpa Foto',
+        'image_url': null,
+      });
+      expect(emptyImageWarung.imageUrl, isEmpty);
+    });
+  });
+
   group('RentalModel.fromJson', () {
     test('mem-parsing array items List beserta image_url Cloudinary & metadata',
         () {

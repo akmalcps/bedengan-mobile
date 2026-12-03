@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/url_launcher_helper.dart';
+import '../../../../core/widgets/app_network_image.dart';
 import '../../data/models/katalog_models.dart';
 
 class WarungItemCard extends StatelessWidget {
@@ -35,6 +36,19 @@ class WarungItemCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          AspectRatio(
+            aspectRatio: 16 / 9,
+            child: AppNetworkImage(
+              imageUrl: warung.imageUrl,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              borderRadius: BorderRadius.circular(14),
+              fallbackIcon: Icons.storefront_rounded,
+              fallbackIconSize: 40,
+              loadingIndicatorSize: 24,
+            ),
+          ),
+          const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
