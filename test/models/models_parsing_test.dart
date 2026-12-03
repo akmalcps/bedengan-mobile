@@ -127,6 +127,29 @@ void main() {
       expect(rental.items.first.price, equals('Mulai Rp 20.000'));
       expect(rental.items.first.imageUrl, isEmpty);
     });
+
+    test('memprioritaskan image_url sebagai banner utama dan mengabaikan string kosong',
+        () {
+      final prioritized = RentalModel.fromJson({
+        'name': 'Bedengan Camp Rental',
+        'image_url': '/uploads/catalogs/banner_baru.jpg',
+        'banner_url': 'https://res.cloudinary.com/demo/banner_lama.jpg',
+      });
+      expect(
+        prioritized.bannerUrl,
+        equals('${ApiConfig.baseImageUrl}/uploads/catalogs/banner_baru.jpg'),
+      );
+
+      final fallbackToBanner = RentalModel.fromJson({
+        'name': 'Bedengan Camp Rental',
+        'image_url': '   ',
+        'banner_url': 'https://res.cloudinary.com/demo/banner_valid.jpg',
+      });
+      expect(
+        fallbackToBanner.bannerUrl,
+        equals('https://res.cloudinary.com/demo/banner_valid.jpg'),
+      );
+    });
   });
 
   group('ChatMessageModel.fromHistoryLogJson', () {

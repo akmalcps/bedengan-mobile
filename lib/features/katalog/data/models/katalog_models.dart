@@ -20,6 +20,15 @@ List<String> parseCatalogTags(dynamic rawTags) {
   return [];
 }
 
+String _firstNonEmpty(List<dynamic> candidates) {
+  for (final value in candidates) {
+    if (value == null) continue;
+    final trimmed = value.toString().trim();
+    if (trimmed.isNotEmpty) return trimmed;
+  }
+  return '';
+}
+
 class WarungModel {
   final String name;
   final String time;
@@ -48,10 +57,13 @@ class WarungModel {
       phone,
       message: 'Halo $name, saya ingin pesan makanan/minuman',
     );
-    final rawImageUrl =
-        (json['image_url'] ?? json['imageUrl'] ?? json['banner_url'] ?? '')
-            .toString()
-            .trim();
+    final rawImageUrl = _firstNonEmpty([
+      json['image_url'],
+      json['imageUrl'],
+      json['banner_url'],
+      json['bannerUrl'],
+      json['file_url'],
+    ]);
     final imageUrl = ApiConfig.resolveImageUrl(rawImageUrl);
 
     return WarungModel(
@@ -174,8 +186,13 @@ class RentalModel {
       message: 'Halo $name, saya ingin sewa alat camping',
     );
 
-    final rawBannerUrl =
-        (json['banner_url'] ?? json['image_url'] ?? '').toString().trim();
+    final rawBannerUrl = _firstNonEmpty([
+      json['image_url'],
+      json['imageUrl'],
+      json['banner_url'],
+      json['bannerUrl'],
+      json['file_url'],
+    ]);
     final bannerUrl = ApiConfig.resolveImageUrl(rawBannerUrl);
 
     return RentalModel(

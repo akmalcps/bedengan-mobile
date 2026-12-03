@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/url_launcher_helper.dart';
 import '../../../../core/widgets/app_network_image.dart';
@@ -97,7 +96,6 @@ class RentalItemCard extends StatelessWidget {
             height: 150,
             fit: BoxFit.cover,
             borderRadius: BorderRadius.circular(14),
-            fallbackAsset: AppAssets.mapPreview,
             fallbackIcon: Icons.cabin_rounded,
             fallbackIconSize: 44,
             loadingIndicatorSize: 24,
