@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../data/models/home_models.dart';
 
 class AboutBedenganCard extends StatelessWidget {
   final String? description;
-  final HomeFeesInfo? feesInfo;
 
   const AboutBedenganCard({
     super.key,
     this.description,
-    this.feesInfo,
   });
 
   static const String _defaultDescription =
@@ -50,6 +47,7 @@ class AboutBedenganCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Container(
+            width: double.infinity,
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: AppColors.surface,
@@ -66,78 +64,15 @@ class AboutBedenganCard extends StatelessWidget {
                 ),
               ],
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  text,
-                  style: const TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
-                    height: 1.6,
-                    color: AppColors.forestMuted,
-                  ),
-                ),
-                if (feesInfo != null) ...[
-                  const SizedBox(height: 14),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.background,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.confirmation_number_outlined,
-                              size: 15,
-                              color: AppColors.primaryDark,
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                'Tiket Camping: ${feesInfo!.campingFee}',
-                                style: const TextStyle(
-                                  fontFamily: 'Plus Jakarta Sans',
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.forest,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.local_parking_rounded,
-                              size: 15,
-                              color: AppColors.primaryDark,
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                'Parkir: ${feesInfo!.parkFee}',
-                                style: const TextStyle(
-                                  fontFamily: 'Plus Jakarta Sans',
-                                  fontSize: 11.5,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontFamily: 'Plus Jakarta Sans',
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+                height: 1.6,
+                color: AppColors.forestMuted,
+              ),
             ),
           ),
         ],

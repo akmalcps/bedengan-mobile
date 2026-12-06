@@ -9,6 +9,7 @@ import '../widgets/home_hero_buttons.dart';
 import '../widgets/home_image_carousel.dart';
 import '../widgets/info_cards_section.dart';
 import '../widgets/location_map_section.dart';
+import '../widgets/tarif_section.dart';
 import '../widgets/visitor_reviews_section.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -52,8 +53,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     const InfoCardsSection(),
                     AboutBedenganCard(
                       description: vm.aboutDescription,
-                      feesInfo: vm.feesInfo,
                     ),
+                    const TarifSection(),
                     const VisitorReviewsSection(),
                     LocationMapSection(locationInfo: vm.locationInfo),
                     const SizedBox(height: 110),
