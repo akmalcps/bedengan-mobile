@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:url_launcher/url_launcher.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/url_launcher_helper.dart';
 import '../../data/models/home_models.dart';
@@ -141,9 +143,7 @@ class LocationMapSection extends StatelessWidget {
                       children: [
                         // Custom Painted Terrain & Waterways
                         Positioned.fill(
-                          child: CustomPaint(
-                            painter: _BedenganMapPainter(),
-                          ),
+                          child: CustomPaint(painter: _BedenganMapPainter()),
                         ),
 
                         // Landmark: Kopikali
@@ -191,13 +191,18 @@ class LocationMapSection extends StatelessWidget {
                                 size: 28,
                               ),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
                                 decoration: BoxDecoration(
                                   color: Colors.white,
                                   borderRadius: BorderRadius.circular(8),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.1),
+                                      color: Colors.black.withValues(
+                                        alpha: 0.1,
+                                      ),
                                       blurRadius: 4,
                                     ),
                                   ],
@@ -222,7 +227,10 @@ class LocationMapSection extends StatelessWidget {
                           left: 10,
                           bottom: 10,
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.black.withValues(alpha: 0.45),
                               borderRadius: BorderRadius.circular(6),
@@ -326,11 +334,15 @@ class LocationMapSection extends StatelessWidget {
                         borderRadius: BorderRadius.circular(100),
                       ),
                     ),
-                    onPressed: () => UrlLauncherHelper.openMaps(
-                      context,
-                      latitude: _latitude,
-                      longitude: _longitude,
-                    ),
+                    onPressed: () async {
+                      final uri = Uri.parse(
+                        'https://www.google.com/maps/place/Bedengan+Camping+Ground/@-7.9396234,112.5310838,17z/data=!4m9!3m8!1s0x2e7883de82b88e3b:0xef56b8f39f00d6e0!5m2!4m1!1i2!8m2!3d-7.9396234!4d112.5310838!16s%2Fg%2F11b6xgzj_2?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D',
+                      );
+                      await launchUrl(
+                        uri,
+                        mode: LaunchMode.externalApplication,
+                      );
+                    },
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: const [
@@ -372,10 +384,7 @@ class LocationMapSection extends StatelessWidget {
         color: Colors.white.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(6),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 4,
-          ),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 4),
         ],
       ),
       child: Row(
@@ -415,7 +424,12 @@ class _BedenganMapPainter extends CustomPainter {
     // Road path
     final roadPath = Path()
       ..moveTo(0, size.height * 0.6)
-      ..quadraticBezierTo(size.width * 0.4, size.height * 0.58, size.width, size.height * 0.68);
+      ..quadraticBezierTo(
+        size.width * 0.4,
+        size.height * 0.58,
+        size.width,
+        size.height * 0.68,
+      );
     canvas.drawPath(roadPath, roadPaint);
 
     // River main stream
@@ -442,14 +456,29 @@ class _BedenganMapPainter extends CustomPainter {
     // River branch
     final branchPath = Path()
       ..moveTo(size.width * 0.65, size.height * 0.5)
-      ..quadraticBezierTo(size.width * 0.55, size.height * 0.68, size.width * 0.45, size.height);
+      ..quadraticBezierTo(
+        size.width * 0.55,
+        size.height * 0.68,
+        size.width * 0.45,
+        size.height,
+      );
     canvas.drawPath(branchPath, waterPaint);
 
     // Top horizontal stream
     final topStream = Path()
       ..moveTo(0, size.height * 0.28)
-      ..quadraticBezierTo(size.width * 0.35, size.height * 0.26, size.width * 0.6, size.height * 0.24)
-      ..quadraticBezierTo(size.width * 0.8, size.height * 0.22, size.width, size.height * 0.26);
+      ..quadraticBezierTo(
+        size.width * 0.35,
+        size.height * 0.26,
+        size.width * 0.6,
+        size.height * 0.24,
+      )
+      ..quadraticBezierTo(
+        size.width * 0.8,
+        size.height * 0.22,
+        size.width,
+        size.height * 0.26,
+      );
     canvas.drawPath(topStream, waterPaint);
   }
 
