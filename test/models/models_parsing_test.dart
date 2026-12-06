@@ -233,47 +233,4 @@ void main() {
       expect(rule.title, equals('Jam Tenang'));
     });
   });
-
-  group('GoogleMapsRatingInfo.fromConfigs', () {
-    test('mem-parsing gmaps_rating, gmaps_total_reviews, & gmaps_place_url valid',
-        () {
-      final info = GoogleMapsRatingInfo.fromConfigs({
-        'gmaps_rating': '4.7',
-        'gmaps_total_reviews': '12450',
-        'gmaps_place_url': 'https://maps.google.com/?cid=123456',
-      });
-
-      expect(info.rating, equals(4.7));
-      expect(info.formattedRating, equals('4.7'));
-      expect(info.totalReviews, equals(12450));
-      expect(info.formattedTotalReviews, equals('12.450'));
-      expect(info.placeUrl, equals('https://maps.google.com/?cid=123456'));
-    });
-
-    test('menggunakan fallback aman saat configs null, kosong, atau tidak valid',
-        () {
-      final fromNull = GoogleMapsRatingInfo.fromConfigs(null);
-      expect(fromNull.rating, equals(GoogleMapsRatingInfo.defaultRating));
-      expect(fromNull.formattedRating, equals('4.6'));
-      expect(
-        fromNull.totalReviews,
-        equals(GoogleMapsRatingInfo.defaultTotalReviews),
-      );
-      expect(fromNull.formattedTotalReviews, equals('6.800'));
-      expect(fromNull.placeUrl, equals(GoogleMapsRatingInfo.defaultPlaceUrl));
-
-      final fromInvalid = GoogleMapsRatingInfo.fromConfigs({
-        'gmaps_rating': '',
-        'gmaps_total_reviews': null,
-        'gmaps_place_url': '   ',
-      });
-      expect(fromInvalid.rating, equals(4.6));
-      expect(fromInvalid.totalReviews, equals(6800));
-      expect(fromInvalid.formattedTotalReviews, equals('6.800'));
-      expect(
-        fromInvalid.placeUrl,
-        equals(GoogleMapsRatingInfo.defaultPlaceUrl),
-      );
-    });
-  });
 }

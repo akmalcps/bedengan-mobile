@@ -207,7 +207,7 @@ void main() {
   });
 
   group('HomeViewModel & RegisterVendorViewModel', () {
-    test('HomeViewModel memuat data beranda, daftar ulasan, & rating Google Maps',
+    test('HomeViewModel memuat data beranda & daftar ulasan',
         () async {
       final fakeRepo = _FakeHomeRepository();
       final vm = HomeViewModel(repository: fakeRepo);
@@ -217,7 +217,6 @@ void main() {
       expect(vm.visitorReviews.length, equals(1));
       expect(vm.visitorReviews.first.name, equals('Budi Santoso'));
       expect(vm.averageRating, equals(5.0));
-      expect(vm.googleMapsRating.rating, greaterThan(0));
       expect(vm.isOfflineFallback, isFalse);
     });
 

@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/utils/url_launcher_helper.dart';
-import '../../data/models/home_models.dart';
 import '../viewmodels/home_viewmodel.dart';
 
 class VisitorReviewsSection extends StatelessWidget {
@@ -20,15 +18,6 @@ class VisitorReviewsSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 28),
-            _GoogleMapsRatingBadge(ratingInfo: vm.googleMapsRating),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.0, vertical: 18.0),
-              child: Divider(
-                height: 1,
-                thickness: 1,
-                color: AppColors.divider,
-              ),
-            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
               child: Row(
@@ -238,144 +227,6 @@ class VisitorReviewsSection extends StatelessWidget {
           ],
         );
       },
-    );
-  }
-}
-
-class _GoogleMapsRatingBadge extends StatelessWidget {
-  final GoogleMapsRatingInfo ratingInfo;
-
-  const _GoogleMapsRatingBadge({required this.ratingInfo});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: AppColors.sageBorder,
-            width: 1,
-          ),
-          boxShadow: const [
-            BoxShadow(
-              color: AppColors.cardShadow,
-              blurRadius: 12,
-              offset: Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: AppColors.sageLight,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.location_on_rounded,
-                    color: AppColors.forest,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Rating Google Maps',
-                        style: TextStyle(
-                          fontFamily: 'Plus Jakarta Sans',
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 6,
-                        children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.star_rounded,
-                                color: AppColors.star,
-                                size: 18,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                ratingInfo.formattedRating,
-                                style: const TextStyle(
-                                  fontFamily: 'Plus Jakarta Sans',
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.forest,
-                                ),
-                              ),
-                            ],
-                          ),
-                          Text(
-                            '(${ratingInfo.formattedTotalReviews} ulasan)',
-                            style: const TextStyle(
-                              fontFamily: 'Plus Jakarta Sans',
-                              fontSize: 12.5,
-                              color: AppColors.textLight,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: TextButton.icon(
-                onPressed: () {
-                  UrlLauncherHelper.openUrl(
-                    context,
-                    ratingInfo.placeUrl,
-                    errorMessage: 'Tidak dapat membuka aplikasi Google Maps.',
-                  );
-                },
-                style: TextButton.styleFrom(
-                  backgroundColor: AppColors.forest,
-                  foregroundColor: AppColors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(100),
-                  ),
-                ),
-                icon: const Icon(Icons.open_in_new_rounded, size: 14),
-                label: const Text(
-                  'Buka Google Maps',
-                  style: TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
