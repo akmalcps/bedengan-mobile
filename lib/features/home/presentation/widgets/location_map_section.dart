@@ -9,8 +9,8 @@ class LocationMapSection extends StatelessWidget {
 
   const LocationMapSection({super.key, this.locationInfo});
 
-  static const double defaultLatitude = -7.9572;
-  static const double defaultLongitude = 112.5298;
+  static const double defaultLatitude = -7.9378;
+  static const double defaultLongitude = 112.5318;
 
   double get _latitude => locationInfo?.latitude ?? defaultLatitude;
   double get _longitude => locationInfo?.longitude ?? defaultLongitude;

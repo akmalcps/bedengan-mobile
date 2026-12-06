@@ -76,8 +76,8 @@ class HomeRepository {
 
   HomeLocationInfo getFallbackLocationInfo() {
     return const HomeLocationInfo(
-      latitude: -7.9572,
-      longitude: 112.5298,
+      latitude: -7.9378,
+      longitude: 112.5318,
       areaName: 'Dau, Selorejo, Malang',
       address: 'Jl. Raya Selorejo, Dusun Selokerto, Dau, Kabupaten Malang',
       accessibilityNote:

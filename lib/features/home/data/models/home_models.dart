@@ -116,7 +116,7 @@ class GoogleMapsRatingInfo {
   static const double defaultRating = 4.6;
   static const int defaultTotalReviews = 6800;
   static const String defaultPlaceUrl =
-      'https://www.google.com/maps/search/?api=1&query=-7.9396234,112.5310838';
+      'https://www.google.com/maps/search/?api=1&query=Bumi+Perkemahan+Bedengan+Malang';
 
   final double rating;
   final int totalReviews;
