@@ -44,7 +44,16 @@ class ApiConfig {
     final trimmed = path.trim();
     if (trimmed.isEmpty) return '';
 
+    final lower = trimmed.toLowerCase();
+    if (lower == 'null' || lower == 'undefined') return '';
+
+    if (trimmed.startsWith('//')) {
+      return 'https:$trimmed';
+    }
+
     if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      final uri = Uri.tryParse(trimmed);
+      if (uri == null || uri.host.isEmpty) return '';
       return trimmed;
     }
 

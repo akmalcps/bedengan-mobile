@@ -42,6 +42,12 @@ class SplashScreen extends StatelessWidget {
                       child: Image.asset(
                         AppAssets.appLogo,
                         fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) =>
+                            const Icon(
+                          Icons.terrain,
+                          size: 64,
+                          color: AppColors.primary,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),

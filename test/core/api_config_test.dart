@@ -31,6 +31,16 @@ void main() {
       expect(ApiConfig.resolveImageUrl(null), isEmpty);
       expect(ApiConfig.resolveImageUrl(''), isEmpty);
       expect(ApiConfig.resolveImageUrl('   '), isEmpty);
+      expect(ApiConfig.resolveImageUrl('null'), isEmpty);
+      expect(ApiConfig.resolveImageUrl('undefined'), isEmpty);
+      expect(ApiConfig.resolveImageUrl('https://'), isEmpty);
+    });
+
+    test('mengonversi URL protocol-relative (//...) ke https', () {
+      expect(
+        ApiConfig.resolveImageUrl('//res.cloudinary.com/demo/sample.jpg'),
+        equals('https://res.cloudinary.com/demo/sample.jpg'),
+      );
     });
 
     test('baseImageUrl menghapus akhiran /api dari baseUrl', () {

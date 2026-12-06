@@ -102,13 +102,12 @@ class RentalEquipmentItem {
     final rawAvailability = (json['availability'] ?? json['status'] ?? '')
         .toString()
         .trim();
-    final rawImage = (json['image_url'] ??
-            json['imageUrl'] ??
-            json['image'] ??
-            json['photo_url'] ??
-            '')
-        .toString()
-        .trim();
+    final rawImage = _firstNonEmpty([
+      json['image_url'],
+      json['imageUrl'],
+      json['image'],
+      json['photo_url'],
+    ]);
 
     return RentalEquipmentItem(
       name: name,
@@ -249,7 +248,14 @@ class PhotographerModel {
       initials = nameParts[0].substring(0, 2).toUpperCase();
     }
 
-    final resolvedUrl = ApiConfig.resolveImageUrl(json['image_url']?.toString());
+    final rawPhotoUrl = _firstNonEmpty([
+      json['image_url'],
+      json['imageUrl'],
+      json['banner_url'],
+      json['bannerUrl'],
+      json['file_url'],
+    ]);
+    final resolvedUrl = ApiConfig.resolveImageUrl(rawPhotoUrl);
     const List<String> defaultSamples = [
       'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=600&auto=format&fit=crop',
       'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=600&auto=format&fit=crop',

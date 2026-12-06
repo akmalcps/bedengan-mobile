@@ -32,9 +32,10 @@ class AppNetworkImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final resolvedUrl = ApiConfig.resolveImageUrl(imageUrl);
-    final hasValidUrl = resolvedUrl.isNotEmpty &&
-        (resolvedUrl.startsWith('http://') ||
-            resolvedUrl.startsWith('https://'));
+    final uri = Uri.tryParse(resolvedUrl);
+    final hasValidUrl = uri != null &&
+        (uri.scheme == 'http' || uri.scheme == 'https') &&
+        uri.host.isNotEmpty;
 
     Widget content;
     if (!hasValidUrl) {

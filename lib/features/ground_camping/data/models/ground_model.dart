@@ -41,8 +41,9 @@ class GroundModel {
   /// Factory untuk mem-parsing data Ground dari response JSON API backend GET /grounds
   factory GroundModel.fromJson(Map<String, dynamic> json) {
     // 1. Parsing image_url dari Cloudinary/backend dengan fallback resolver
-    final rawImageUrl =
-        (json['image_url'] ?? json['imageUrl'] ?? '').toString().trim();
+    final rawPrimary = (json['image_url'] ?? '').toString().trim();
+    final rawAlt = (json['imageUrl'] ?? '').toString().trim();
+    final rawImageUrl = rawPrimary.isNotEmpty ? rawPrimary : rawAlt;
     final resolvedImageUrl = ApiConfig.resolveImageUrl(rawImageUrl);
 
     // 2. Mapping warna highlight badge berdasarkan tema backend
