@@ -95,18 +95,20 @@ class _PanduanScreenState extends State<PanduanScreen> {
             },
           ),
           Positioned(
-            bottom: 20,
             left: 0,
             right: 0,
-            child: FloatingNavbar(
-              currentIndex: -1,
-              onItemSelected: (index) {
-                Navigator.of(context).pushNamedAndRemoveUntil(
-                  AppRoutes.dashboard,
-                  (route) => false,
-                  arguments: index,
-                );
-              },
+            bottom: 12,
+            child: SafeArea(
+              child: FloatingNavbar(
+                currentIndex: -1,
+                onItemSelected: (index) {
+                  Navigator.of(context).pushNamedAndRemoveUntil(
+                    AppRoutes.dashboard,
+                    (route) => false,
+                    arguments: index,
+                  );
+                },
+              ),
             ),
           ),
         ],

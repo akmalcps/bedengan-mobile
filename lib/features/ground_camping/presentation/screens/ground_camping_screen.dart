@@ -61,44 +61,43 @@ class _GroundCampingScreenState extends State<GroundCampingScreen> {
                                   MediaQuery.sizeOf(context).width,
                                 ),
                               ),
-                          _buildHeaderSection(),
-                          const SizedBox(height: 20),
-                          const OverallMapCard(),
-                          const SizedBox(height: 24),
-                          const Text(
-                            'Daftar Ground (A – M)',
-                            style: TextStyle(
-                              fontFamily: 'Plus Jakarta Sans',
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.forest,
-                            ),
+                              _buildHeaderSection(),
+                              const SizedBox(height: 20),
+                              const OverallMapCard(),
+                              const SizedBox(height: 24),
+                              const Text(
+                                'Daftar Ground (A – M)',
+                                style: TextStyle(
+                                  fontFamily: 'Plus Jakarta Sans',
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.forest,
+                                ),
+                              ),
+                              if (vm.isOfflineFallback) ...[
+                                const SizedBox(height: 10),
+                                _buildOfflineNotice(vm),
+                              ],
+                              const SizedBox(height: 14),
+                              _buildGroundList(vm),
+                              const SizedBox(height: 20),
+                              const EtiquetteCard(),
+                              const SizedBox(height: 120),
+                            ],
                           ),
-                          if (vm.isOfflineFallback) ...[
-                            const SizedBox(height: 10),
-                            _buildOfflineNotice(vm),
-                          ],
-                          const SizedBox(height: 14),
-                          _buildGroundList(vm),
-                          const SizedBox(height: 20),
-                          const EtiquetteCard(),
-                          const SizedBox(height: 120),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-            );
+                  ),
+                );
               },
             ),
           ),
           Positioned(
-            bottom: 20,
             left: 0,
             right: 0,
+            bottom: 12,
             child: SafeArea(
-              bottom: true,
               child: FloatingNavbar(
                 currentIndex: _currentNavIndex,
                 onItemSelected: (index) {
@@ -268,8 +267,7 @@ class _GroundCampingScreenState extends State<GroundCampingScreen> {
                 ),
               ),
               TextSpan(
-                text:
-                    '. Temukan area tepi sungai jernih, keteduhan pinus lebat, hingga akses dekat pos utama.',
+                text: '. Temukan area tepi sungai jernih, keteduhan pinus lebat, hingga akses dekat pos utama.',
               ),
             ],
           ),
