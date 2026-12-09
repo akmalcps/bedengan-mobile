@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/widgets/app_header.dart';
 import '../viewmodels/home_viewmodel.dart';
 import '../widgets/about_bedengan_card.dart';
-import '../widgets/home_header.dart';
 import '../widgets/home_hero_buttons.dart';
 import '../widgets/home_image_carousel.dart';
 import '../widgets/info_cards_section.dart';
@@ -33,22 +33,20 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(
-        bottom: false,
-        child: Consumer<HomeViewModel>(
-          builder: (context, vm, _) {
-            return RefreshIndicator(
-              color: AppColors.primary,
-              onRefresh: () => vm.loadHomeData(forceRefresh: true),
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(
-                  parent: BouncingScrollPhysics(),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const HomeHeader(),
-                    const HomeHeroButtons(),
+      body: Consumer<HomeViewModel>(
+        builder: (context, vm, _) {
+          return RefreshIndicator(
+            color: AppColors.primary,
+            onRefresh: () => vm.loadHomeData(forceRefresh: true),
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const AppHeader(),
+                  const HomeHeroButtons(),
                     const HomeImageCarousel(),
                     const InfoCardsSection(),
                     AboutBedenganCard(
@@ -57,13 +55,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     const TarifSection(),
                     const VisitorReviewsSection(),
                     LocationMapSection(locationInfo: vm.locationInfo),
-                    const SizedBox(height: 110),
-                  ],
-                ),
+                  const SizedBox(height: 110),
+                ],
               ),
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }

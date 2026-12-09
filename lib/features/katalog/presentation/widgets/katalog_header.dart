@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_colors.dart';
 
 class KatalogHeader extends StatelessWidget {
@@ -30,78 +29,9 @@ class KatalogHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final canPop = showBackButton || Navigator.canPop(context);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Top Brand Bar
-        Padding(
-          padding: const EdgeInsets.only(top: 8.0, bottom: 12.0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              if (canPop)
-                GestureDetector(
-                  onTap: onBackPressed ?? () => Navigator.maybePop(context),
-                  behavior: HitTestBehavior.opaque,
-                  child: Container(
-                    padding: const EdgeInsets.all(6),
-                    child: const Icon(
-                      Icons.chevron_left_rounded,
-                      size: 28,
-                      color: AppColors.forest,
-                    ),
-                  ),
-                )
-              else
-                const SizedBox(width: 40),
-
-              // Centered Brand Logo
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Image.asset(
-                    AppAssets.appLogo,
-                    height: 24,
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) => const Icon(
-                      Icons.terrain,
-                      color: AppColors.primary,
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  const Text(
-                    'BEDENGAN ',
-                    style: TextStyle(
-                      fontFamily: 'Plus Jakarta Sans',
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.5,
-                      color: AppColors.forest,
-                    ),
-                  ),
-                  const Text(
-                    'XPLORE',
-                    style: TextStyle(
-                      fontFamily: 'Plus Jakarta Sans',
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.5,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(width: 40),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 12),
-
         // Main Title
         const Text(
           'Katalog Kawasan Bedengan',

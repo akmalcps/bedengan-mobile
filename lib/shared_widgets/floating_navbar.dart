@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/constants/app_colors.dart';
 import '../features/ai_assistant/presentation/widgets/floating_ai_dialog.dart';
 
-class FloatingNavbar extends StatelessWidget {
+class FloatingNavbar extends StatefulWidget {
   final int currentIndex;
   final ValueChanged<int> onItemSelected;
 
@@ -11,6 +11,13 @@ class FloatingNavbar extends StatelessWidget {
     required this.currentIndex,
     required this.onItemSelected,
   });
+
+  @override
+  State<FloatingNavbar> createState() => _FloatingNavbarState();
+}
+
+class _FloatingNavbarState extends State<FloatingNavbar> {
+  bool _hasInteractedWithNav = false;
 
   void _openAIDialog(BuildContext context) {
     showGeneralDialog(
@@ -64,16 +71,22 @@ class FloatingNavbar extends StatelessWidget {
             index: 0,
             label: 'Home',
             icon: Icons.home_rounded,
-            isSelected: currentIndex == 0,
-            onTap: () => onItemSelected(0),
+            isSelected: widget.currentIndex == 0 && _hasInteractedWithNav,
+            onTap: () {
+              setState(() => _hasInteractedWithNav = true);
+              widget.onItemSelected(0);
+            },
           ),
           _buildNavItem(
             context: context,
             index: 1,
             label: 'Katalog',
             icon: Icons.menu_book_rounded,
-            isSelected: currentIndex == 1,
-            onTap: () => onItemSelected(1),
+            isSelected: widget.currentIndex == 1 && _hasInteractedWithNav,
+            onTap: () {
+              setState(() => _hasInteractedWithNav = true);
+              widget.onItemSelected(1);
+            },
           ),
           _buildNavItem(
             context: context,
@@ -81,7 +94,10 @@ class FloatingNavbar extends StatelessWidget {
             label: 'Tanya AI',
             icon: Icons.auto_awesome,
             isSelected: false,
-            onTap: () => _openAIDialog(context),
+            onTap: () {
+              setState(() => _hasInteractedWithNav = true);
+              _openAIDialog(context);
+            },
           ),
         ],
       ),
@@ -104,7 +120,7 @@ class FloatingNavbar extends StatelessWidget {
         curve: Curves.easeInOut,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.sageLight : Colors.transparent,
+          color: isSelected ? const Color(0xFFEBF3DF) : Colors.transparent,
           borderRadius: BorderRadius.circular(100),
         ),
         child: Row(

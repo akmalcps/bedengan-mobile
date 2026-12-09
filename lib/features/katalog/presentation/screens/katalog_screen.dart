@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/app_header_tokens.dart';
+import '../../../../core/widgets/app_header.dart';
 import '../viewmodels/katalog_viewmodel.dart';
 import '../widgets/katalog_header.dart';
 import '../widgets/photographer_item_card.dart';
@@ -53,23 +55,37 @@ class _KatalogScreenState extends State<KatalogScreen> {
                 physics: const AlwaysScrollableScrollPhysics(
                   parent: BouncingScrollPhysics(),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      KatalogHeader(
-                        selectedFilterIndex: vm.selectedFilterIndex,
-                        onFilterChanged: vm.setFilterIndex,
-                        searchController: _searchController,
-                        onSearchChanged: vm.setSearchQuery,
-                        showBackButton: true,
-                        onBackPressed: () => Navigator.maybePop(context),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppHeader(
+                      showBackButton: true,
+                      onBackPressed: () => Navigator.maybePop(context),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            height: AppHeaderTokens.bodyTopSpacing(
+                              MediaQuery.sizeOf(context).width,
+                            ),
+                          ),
+                          KatalogHeader(
+                            selectedFilterIndex: vm.selectedFilterIndex,
+                            onFilterChanged: vm.setFilterIndex,
+                            searchController: _searchController,
+                            onSearchChanged: vm.setSearchQuery,
+                            showBackButton: true,
+                            onBackPressed: () => Navigator.maybePop(context),
+                          ),
+                          const SizedBox(height: 24),
+                          _buildCatalogBody(vm),
+                        ],
                       ),
-                      const SizedBox(height: 24),
-                      _buildCatalogBody(vm),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             );

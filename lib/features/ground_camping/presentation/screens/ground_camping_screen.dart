@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/app_header_tokens.dart';
+import '../../../../core/widgets/app_header.dart';
 import '../../../../core/utils/app_routes.dart';
 import '../../../../shared_widgets/floating_navbar.dart';
 import '../viewmodels/ground_viewmodel.dart';
@@ -45,13 +47,20 @@ class _GroundCampingScreenState extends State<GroundCampingScreen> {
                     physics: const AlwaysScrollableScrollPhysics(
                       parent: BouncingScrollPhysics(),
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildCustomAppBar(context),
-                          const SizedBox(height: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const AppHeader(showBackButton: true),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(
+                                height: AppHeaderTokens.bodyTopSpacing(
+                                  MediaQuery.sizeOf(context).width,
+                                ),
+                              ),
                           _buildHeaderSection(),
                           const SizedBox(height: 20),
                           const OverallMapCard(),
@@ -77,8 +86,10 @@ class _GroundCampingScreenState extends State<GroundCampingScreen> {
                         ],
                       ),
                     ),
-                  ),
-                );
+                  ],
+                ),
+              ),
+            );
               },
             ),
           ),
@@ -191,97 +202,6 @@ class _GroundCampingScreenState extends State<GroundCampingScreen> {
       itemBuilder: (context, index) {
         return GroundItemCard(ground: grounds[index]);
       },
-    );
-  }
-
-  Widget _buildCustomAppBar(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          GestureDetector(
-            onTap: () => Navigator.pop(context),
-            behavior: HitTestBehavior.opaque,
-            child: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.chevron_left_rounded,
-                size: 28,
-                color: AppColors.forest,
-              ),
-            ),
-          ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                width: 32,
-                height: 24,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Positioned(
-                      top: 1,
-                      right: 7,
-                      child: Container(
-                        width: 6,
-                        height: 6,
-                        decoration: const BoxDecoration(
-                          color: AppColors.primary,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                    const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Icon(
-                          Icons.landscape_rounded,
-                          size: 22,
-                          color: AppColors.forest,
-                        ),
-                        Icon(
-                          Icons.park_rounded,
-                          size: 14,
-                          color: AppColors.forest,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 4),
-              const Text(
-                'BEDENGAN ',
-                style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.5,
-                  color: AppColors.forest,
-                ),
-              ),
-              const Text(
-                'XPLORE',
-                style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.5,
-                  color: AppColors.primary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(width: 44),
-        ],
-      ),
     );
   }
 

@@ -3,8 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/app_routes.dart';
+import '../../../../core/widgets/app_header.dart';
 import '../../../../shared_widgets/floating_navbar.dart';
-import '../../../home/presentation/widgets/home_header.dart';
 import '../viewmodels/panduan_viewmodel.dart';
 import '../widgets/contact_info_cards.dart';
 import '../widgets/evacuation_map_card.dart';
@@ -46,12 +46,9 @@ class _PanduanScreenState extends State<PanduanScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SafeArea(
-                        bottom: false,
-                        child: HomeHeader(
-                          showBackButton: true,
-                          onBackPressed: () => Navigator.maybePop(context),
-                        ),
+                      AppHeader(
+                        showBackButton: true,
+                        onBackPressed: () => Navigator.maybePop(context),
                       ),
                       _buildHeader(),
                       if (vm.isOfflineFallback && vm.hasLoaded) ...[
