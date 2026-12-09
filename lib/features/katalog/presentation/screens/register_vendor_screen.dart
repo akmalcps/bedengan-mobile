@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/widgets/app_header.dart';
 import '../viewmodels/register_vendor_viewmodel.dart';
 import '../widgets/vendor_form_fields.dart';
 import '../widgets/vendor_operational_section.dart';
@@ -121,28 +122,9 @@ class _RegisterVendorViewState extends State<_RegisterVendorView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 18,
-            color: AppColors.forest,
-          ),
-        ),
-        title: const Text(
-          'Daftar Mitra Katalog',
-          style: TextStyle(
-            fontFamily: 'Plus Jakarta Sans',
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
-            color: AppColors.forest,
-          ),
-        ),
-        centerTitle: false,
+      appBar: const AppHeader(
+        showBackButton: true,
+        title: 'Daftar Mitra Katalog',
       ),
       body: Consumer<RegisterVendorViewModel>(
         builder: (context, vm, _) {
