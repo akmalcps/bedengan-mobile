@@ -1,24 +1,17 @@
-import 'dart:io' show Platform;
-import 'package:flutter/foundation.dart' show kIsWeb;
-
 class ApiConfig {
-  static const String _defaultAndroidBaseUrl = 'http://10.0.2.2:5000/api';
+  static const String _defaultBaseUrl =
+      'https://bedengan-be-production.up.railway.app/api';
   static const String _envBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: _defaultAndroidBaseUrl,
+    defaultValue: _defaultBaseUrl,
   );
-  static const bool _hasCustomEnvUrl = bool.hasEnvironment('API_BASE_URL');
 
   static String get baseUrl {
-    if (_hasCustomEnvUrl && _envBaseUrl.trim().isNotEmpty) {
-      final cleaned = _envBaseUrl.trim();
-      return cleaned.endsWith('/')
-          ? cleaned.substring(0, cleaned.length - 1)
-          : cleaned;
-    }
-    if (kIsWeb) return 'http://localhost:5000/api';
-    if (Platform.isAndroid) return _defaultAndroidBaseUrl;
-    return 'http://localhost:5000/api';
+    final cleaned = _envBaseUrl.trim();
+    if (cleaned.isEmpty) return _defaultBaseUrl;
+    return cleaned.endsWith('/')
+        ? cleaned.substring(0, cleaned.length - 1)
+        : cleaned;
   }
 
   static String get baseImageUrl {

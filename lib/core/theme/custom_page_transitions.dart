@@ -4,9 +4,6 @@ class CustomPageTransitionsBuilder extends PageTransitionsBuilder {
   const CustomPageTransitionsBuilder();
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 240);
-
-  @override
   Widget buildTransitions<T>(
     PageRoute<T> route,
     BuildContext context,
@@ -14,6 +11,13 @@ class CustomPageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
+    return buildContentTransition(animation: animation, child: child);
+  }
+
+  static Widget buildContentTransition({
+    required Animation<double> animation,
+    required Widget child,
+  }) {
     final curvedAnimation = CurvedAnimation(
       parent: animation,
       curve: Curves.easeOutCubic,
@@ -35,3 +39,19 @@ class CustomPageTransitionsBuilder extends PageTransitionsBuilder {
   }
 }
 
+class AppContentPageRoute<T> extends PageRouteBuilder<T> {
+  AppContentPageRoute({
+    required WidgetBuilder builder,
+    super.settings,
+  }) : super(
+          transitionDuration: const Duration(milliseconds: 240),
+          reverseTransitionDuration: const Duration(milliseconds: 240),
+          pageBuilder: (context, animation, secondaryAnimation) =>
+              builder(context),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+              CustomPageTransitionsBuilder.buildContentTransition(
+            animation: animation,
+            child: child,
+          ),
+        );
+}

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/widgets/app_header.dart';
+import '../../../../core/theme/app_navbar_tokens.dart';
 import '../viewmodels/home_viewmodel.dart';
 import '../widgets/about_bedengan_card.dart';
 import '../widgets/home_hero_buttons.dart';
@@ -31,9 +31,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Consumer<HomeViewModel>(
+    return Material(
+      color: AppColors.background,
+      child: Consumer<HomeViewModel>(
         builder: (context, vm, _) {
           return RefreshIndicator(
             color: AppColors.primary,
@@ -45,17 +45,16 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const AppHeader(),
                   const HomeHeroButtons(),
-                    const HomeImageCarousel(),
-                    const InfoCardsSection(),
-                    AboutBedenganCard(
-                      description: vm.aboutDescription,
-                    ),
-                    const TarifSection(),
-                    const VisitorReviewsSection(),
-                    LocationMapSection(locationInfo: vm.locationInfo),
-                  const SizedBox(height: 110),
+                  const HomeImageCarousel(),
+                  const InfoCardsSection(),
+                  AboutBedenganCard(
+                    description: vm.aboutDescription,
+                  ),
+                  const TarifSection(),
+                  const VisitorReviewsSection(),
+                  LocationMapSection(locationInfo: vm.locationInfo),
+                  SizedBox(height: AppNavbarTokens.contentBottomPadding(context)),
                 ],
               ),
             ),

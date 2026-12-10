@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/utils/app_routes.dart';
-import '../../../../core/widgets/app_header.dart';
-import '../../../../shared_widgets/floating_navbar.dart';
+import '../../../../core/theme/app_navbar_tokens.dart';
 import '../viewmodels/panduan_viewmodel.dart';
 import '../widgets/contact_info_cards.dart';
 import '../widgets/evacuation_map_card.dart';
@@ -30,88 +28,63 @@ class _PanduanScreenState extends State<PanduanScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Stack(
-        children: [
-          Consumer<PanduanViewModel>(
-            builder: (context, vm, _) {
-              return RefreshIndicator(
-                color: AppColors.primary,
-                onRefresh: () => vm.loadPanduan(forceRefresh: true),
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(
-                    parent: BouncingScrollPhysics(),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AppHeader(
-                        showBackButton: true,
-                        onBackPressed: () => Navigator.maybePop(context),
-                      ),
-                      _buildHeader(),
-                      if (vm.isOfflineFallback && vm.hasLoaded) ...[
-                        const SizedBox(height: 12),
-                        _buildOfflineNotice(vm),
-                      ],
-                      const SizedBox(height: 20),
-                      WarningCard(hotlinePhone: vm.contactInfo.hotlinePhone),
-                      const SizedBox(height: 28),
-                      _buildSectionTitle(),
-                      const SizedBox(height: 12),
-                      if (vm.isLoading && !vm.hasLoaded)
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 32),
-                          child: Center(
-                            child: CircularProgressIndicator(
-                              color: AppColors.primary,
-                            ),
-                          ),
-                        )
-                      else
-                        ListView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: vm.rules.length,
-                          itemBuilder: (context, index) {
-                            return RuleItemCard(rule: vm.rules[index]);
-                          },
+    return Material(
+      color: AppColors.background,
+      child: Consumer<PanduanViewModel>(
+        builder: (context, vm, _) {
+          return RefreshIndicator(
+            color: AppColors.primary,
+            onRefresh: () => vm.loadPanduan(forceRefresh: true),
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildHeader(),
+                  if (vm.isOfflineFallback && vm.hasLoaded) ...[
+                    const SizedBox(height: 12),
+                    _buildOfflineNotice(vm),
+                  ],
+                  const SizedBox(height: 20),
+                  WarningCard(hotlinePhone: vm.contactInfo.hotlinePhone),
+                  const SizedBox(height: 28),
+                  _buildSectionTitle(),
+                  const SizedBox(height: 12),
+                  if (vm.isLoading && !vm.hasLoaded)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 32),
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
                         ),
-                      const SizedBox(height: 24),
-                      EvacuationMapCard(mapImageUrl: vm.evacuationMapUrl),
-                      const SizedBox(height: 20),
-                      ContactInfoCards(
-                        contactInfo: vm.contactInfo,
-                        emergencyContacts: vm.emergencyContacts,
                       ),
-                      const SizedBox(height: 32),
-                      _buildFooter(),
-                      const SizedBox(height: 120),
-                    ],
+                    )
+                  else
+                    ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: vm.rules.length,
+                      itemBuilder: (context, index) {
+                        return RuleItemCard(rule: vm.rules[index]);
+                      },
+                    ),
+                  const SizedBox(height: 24),
+                  EvacuationMapCard(mapImageUrl: vm.evacuationMapUrl),
+                  const SizedBox(height: 20),
+                  ContactInfoCards(
+                    contactInfo: vm.contactInfo,
+                    emergencyContacts: vm.emergencyContacts,
                   ),
-                ),
-              );
-            },
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 12,
-            child: SafeArea(
-              child: FloatingNavbar(
-                currentIndex: -1,
-                onItemSelected: (index) {
-                  Navigator.of(context).pushNamedAndRemoveUntil(
-                    AppRoutes.dashboard,
-                    (route) => false,
-                    arguments: index,
-                  );
-                },
+                  const SizedBox(height: 32),
+                  _buildFooter(),
+                  SizedBox(height: AppNavbarTokens.contentBottomPadding(context)),
+                ],
               ),
             ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }

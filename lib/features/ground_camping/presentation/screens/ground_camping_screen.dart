@@ -3,9 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/theme/app_header_tokens.dart';
-import '../../../../core/widgets/app_header.dart';
-import '../../../../core/utils/app_routes.dart';
-import '../../../../shared_widgets/floating_navbar.dart';
+import '../../../../core/theme/app_navbar_tokens.dart';
 import '../viewmodels/ground_viewmodel.dart';
 import '../widgets/etiquette_card.dart';
 import '../widgets/ground_item_card.dart';
@@ -19,8 +17,6 @@ class GroundCampingScreen extends StatefulWidget {
 }
 
 class _GroundCampingScreenState extends State<GroundCampingScreen> {
-  int _currentNavIndex = 0;
-
   @override
   void initState() {
     super.initState();
@@ -32,92 +28,57 @@ class _GroundCampingScreenState extends State<GroundCampingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Stack(
-        children: [
-          SafeArea(
-            bottom: false,
-            child: Consumer<GroundViewModel>(
-              builder: (context, vm, _) {
-                return RefreshIndicator(
-                  color: AppColors.primary,
-                  onRefresh: () => vm.loadGrounds(forceRefresh: true),
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(
-                      parent: BouncingScrollPhysics(),
+    return Material(
+      color: AppColors.background,
+      child: Consumer<GroundViewModel>(
+        builder: (context, vm, _) {
+          return RefreshIndicator(
+            color: AppColors.primary,
+            onRefresh: () => vm.loadGrounds(forceRefresh: true),
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      height: AppHeaderTokens.bodyTopSpacing(
+                        MediaQuery.sizeOf(context).width,
+                      ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const AppHeader(showBackButton: true),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              SizedBox(
-                                height: AppHeaderTokens.bodyTopSpacing(
-                                  MediaQuery.sizeOf(context).width,
-                                ),
-                              ),
-                              _buildHeaderSection(),
-                              const SizedBox(height: 20),
-                              const OverallMapCard(),
-                              const SizedBox(height: 24),
-                              const Text(
-                                'Daftar Ground (A – M)',
-                                style: TextStyle(
-                                  fontFamily: 'Plus Jakarta Sans',
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.forest,
-                                ),
-                              ),
-                              if (vm.isOfflineFallback) ...[
-                                const SizedBox(height: 10),
-                                _buildOfflineNotice(vm),
-                              ],
-                              const SizedBox(height: 14),
-                              _buildGroundList(vm),
-                              const SizedBox(height: 20),
-                              const EtiquetteCard(),
-                              const SizedBox(height: 120),
-                            ],
-                          ),
-                        ),
-                      ],
+                    _buildHeaderSection(),
+                    const SizedBox(height: 20),
+                    const OverallMapCard(),
+                    const SizedBox(height: 24),
+                    const Text(
+                      'Daftar Ground (A – M)',
+                      style: TextStyle(
+                        fontFamily: 'Plus Jakarta Sans',
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.forest,
+                      ),
                     ),
-                  ),
-                );
-              },
-            ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 12,
-            child: SafeArea(
-              child: FloatingNavbar(
-                currentIndex: _currentNavIndex,
-                onItemSelected: (index) {
-                  setState(() {
-                    _currentNavIndex = index;
-                  });
-                  if (index == 0) {
-                    Navigator.pop(context);
-                  } else if (index == 1) {
-                    Navigator.of(context).pushNamedAndRemoveUntil(
-                      AppRoutes.dashboard,
-                      (route) => false,
-                      arguments: index,
-                    );
-                  }
-                },
+                    if (vm.isOfflineFallback) ...[
+                      const SizedBox(height: 10),
+                      _buildOfflineNotice(vm),
+                    ],
+                    const SizedBox(height: 14),
+                    _buildGroundList(vm),
+                    const SizedBox(height: 20),
+                    const EtiquetteCard(),
+                    SizedBox(
+                      height: AppNavbarTokens.contentBottomPadding(context),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }

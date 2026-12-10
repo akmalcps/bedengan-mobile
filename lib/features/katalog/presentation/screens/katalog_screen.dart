@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/theme/app_header_tokens.dart';
-import '../../../../core/widgets/app_header.dart';
+import '../../../../core/theme/app_navbar_tokens.dart';
 import '../viewmodels/katalog_viewmodel.dart';
 import '../widgets/katalog_header.dart';
 import '../widgets/photographer_item_card.dart';
@@ -42,55 +42,41 @@ class _KatalogScreenState extends State<KatalogScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        bottom: false,
-        child: Consumer<KatalogViewModel>(
-          builder: (context, vm, _) {
-            return RefreshIndicator(
-              color: AppColors.primary,
-              onRefresh: () => vm.loadCatalogs(forceRefresh: true),
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(
-                  parent: BouncingScrollPhysics(),
-                ),
+    return Material(
+      color: AppColors.background,
+      child: Consumer<KatalogViewModel>(
+        builder: (context, vm, _) {
+          return RefreshIndicator(
+            color: AppColors.primary,
+            onRefresh: () => vm.loadCatalogs(forceRefresh: true),
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AppHeader(
-                      showBackButton: true,
-                      onBackPressed: () => Navigator.maybePop(context),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            height: AppHeaderTokens.bodyTopSpacing(
-                              MediaQuery.sizeOf(context).width,
-                            ),
-                          ),
-                          KatalogHeader(
-                            selectedFilterIndex: vm.selectedFilterIndex,
-                            onFilterChanged: vm.setFilterIndex,
-                            searchController: _searchController,
-                            onSearchChanged: vm.setSearchQuery,
-                            showBackButton: true,
-                            onBackPressed: () => Navigator.maybePop(context),
-                          ),
-                          const SizedBox(height: 24),
-                          _buildCatalogBody(vm),
-                        ],
+                    SizedBox(
+                      height: AppHeaderTokens.bodyTopSpacing(
+                        MediaQuery.sizeOf(context).width,
                       ),
                     ),
+                    KatalogHeader(
+                      selectedFilterIndex: vm.selectedFilterIndex,
+                      onFilterChanged: vm.setFilterIndex,
+                      searchController: _searchController,
+                      onSearchChanged: vm.setSearchQuery,
+                    ),
+                    const SizedBox(height: 24),
+                    _buildCatalogBody(vm),
                   ],
                 ),
               ),
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -152,7 +138,7 @@ class _KatalogScreenState extends State<KatalogScreen> {
               ),
               const SizedBox(height: 24),
               const RegisterVendorCard(),
-              const SizedBox(height: 120),
+              SizedBox(height: AppNavbarTokens.contentBottomPadding(context)),
             ],
           ),
         ),
@@ -255,7 +241,7 @@ class _KatalogScreenState extends State<KatalogScreen> {
           const SizedBox(height: 16),
         ],
         const RegisterVendorCard(),
-        const SizedBox(height: 120),
+        SizedBox(height: AppNavbarTokens.contentBottomPadding(context)),
       ],
     );
   }

@@ -8,7 +8,10 @@ class RegisterVendorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => Navigator.of(context).pushNamed(AppRoutes.registerVendor),
+      onTap: () => Navigator.of(
+        context,
+        rootNavigator: true,
+      ).pushNamed(AppRoutes.registerVendor),
       behavior: HitTestBehavior.opaque,
       child: CustomPaint(
         painter: _DashedRoundedRectPainter(

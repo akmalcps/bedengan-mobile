@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import '../../features/splash/presentation/screens/splash_screen.dart';
-import '../../features/home/presentation/screens/home_screen.dart';
-import '../../features/ground_camping/presentation/screens/ground_camping_screen.dart';
-import '../../features/panduan/presentation/screens/panduan_screen.dart';
-import '../../features/katalog/presentation/screens/katalog_screen.dart';
+
 import '../../features/katalog/presentation/screens/register_vendor_screen.dart';
-import '../../shared_widgets/main_dashboard.dart';
+import '../../features/splash/presentation/screens/splash_screen.dart';
+import '../theme/custom_page_transitions.dart';
+import '../widgets/app_floating_navbar.dart';
+import '../widgets/main_shell.dart';
 
 class AppRoutes {
   static const String splash = '/';
@@ -19,24 +18,36 @@ class AppRoutes {
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
       case splash:
-        return MaterialPageRoute(builder: (_) => const SplashScreen());
+        return AppContentPageRoute(
+          settings: settings,
+          builder: (_) => const SplashScreen(),
+        );
       case dashboard:
         final initialIndex = settings.arguments as int? ?? 0;
-        return MaterialPageRoute(
-          builder: (_) => MainDashboard(initialIndex: initialIndex),
+        return AppContentPageRoute(
+          settings: settings,
+          builder: (_) => MainShell(
+            initialTab: initialIndex == 1 ? NavTab.katalog : NavTab.home,
+          ),
         );
       case home:
-        return MaterialPageRoute(builder: (_) => const HomeScreen());
-      case groundCamping:
-        return MaterialPageRoute(builder: (_) => const GroundCampingScreen());
-      case panduan:
-        return MaterialPageRoute(builder: (_) => const PanduanScreen());
+        return AppContentPageRoute(
+          settings: settings,
+          builder: (_) => const MainShell(initialTab: NavTab.home),
+        );
       case katalog:
-        return MaterialPageRoute(builder: (_) => const KatalogScreen());
+        return AppContentPageRoute(
+          settings: settings,
+          builder: (_) => const MainShell(initialTab: NavTab.katalog),
+        );
       case registerVendor:
-        return MaterialPageRoute(builder: (_) => const RegisterVendorScreen());
+        return AppContentPageRoute(
+          settings: settings,
+          builder: (_) => const RegisterVendorScreen(),
+        );
       default:
-        return MaterialPageRoute(
+        return AppContentPageRoute(
+          settings: settings,
           builder: (_) => Scaffold(
             body: Center(
               child: Text('No route defined for ${settings.name}'),
